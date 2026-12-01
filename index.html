@@ -67,6 +67,11 @@
             <span class="header-tag" id="headerTimeTag" title="เวลาที่วิเคราะห์"><span class="material-symbols-outlined" aria-hidden="true">schedule</span><span id="headerTimeText"></span></span>
           </span>
         </div>
+        <label class="header-project" id="headerProject" hidden>
+          <span class="material-symbols-outlined" aria-hidden="true">folder_open</span>
+          <span class="sr-only">เลือกโปรเจค</span>
+          <select id="projectFilter" aria-label="เลือกโปรเจคที่จะแสดงรายงาน"></select>
+        </label>
         <div class="header-actions" id="headerActions" hidden>
           <button class="btn small" type="button" id="refreshBtn" aria-label="ล้างข้อมูลทั้งหมดและเริ่มใหม่" title="ล้างข้อมูลทั้งหมดและเริ่มใหม่">
             <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
@@ -501,7 +506,9 @@
         sourceMode: "file",
         jiraAbortController: null,
         fileLoadId: 0,
-        activeReportTab: "overview"
+        activeReportTab: "overview",
+        projects: [],
+        projectFilter: "all"
       };
 
       const STORY_QUALITY_RULES = [
@@ -808,6 +815,8 @@
         byId("headerTitleIcon").textContent = hasResults && tabIcon ? tabIcon : "insights";
         byId("headerActions").hidden = !hasResults;
         byId("headerTags").hidden = !hasResults;
+        byId("headerProject").hidden = !hasResults || state.projects.length < 2;
+        document.querySelector(".app-header").classList.toggle("has-project", !byId("headerProject").hidden);
         if (tabLabel) byId("results-title").textContent = tabLabel;
       }
       function currentTabMeta() {
@@ -995,6 +1004,8 @@
         const storyPoints = findColumn(headers, ["custom field (story points)", (h) => h.includes("story points")]);
         const resolution = findColumn(headers, ["resolution", "issue resolution"]);
         const epicLink = findColumn(headers, ["custom field (epic link)", "epic link", (h) => h.endsWith("epic link")]);
+        const projectKey = findColumn(headers, ["project key"]);
+        const projectName = findColumn(headers, ["project name", "project"]);
         const sprint = findColumns(headers, (header) => header === "sprint" || header === "custom field (sprint)" || /^sprint \d+$/.test(header));
         const fixVersion = findColumns(headers, (header) => ["fix version/s", "fix version", "fix versions"].includes(header));
         const requirement = headers
@@ -1018,6 +1029,8 @@
           storyPoints,
           resolution,
           epicLink,
+          projectKey,
+          projectName,
           sprint,
           fixVersion,
           requirement: inwardRequirement.length ? inwardRequirement : requirement,
@@ -1085,6 +1098,7 @@
         state.analysis = null;
         state.page = 1;
         state.dataset = { ...parsed, ...metadata, detected: detectColumns(parsed) };
+        setupProjectFilter();
         els.results.hidden = true;
         updateSourceSummary();
         configureColumns();
@@ -1775,7 +1789,57 @@
         return { items, counts, availability, missingColumns };
       }
 
-      function analyze() {
+      /* ---------- Project filter (ไฟล์ที่มีหลายโปรเจค) ---------- */
+      function projectIdOf(row) {
+        const d = state.dataset?.detected || {};
+        const idx = d.projectKey >= 0 ? d.projectKey : d.projectName;
+        return idx >= 0 ? String(row[idx] ?? "").trim() : "";
+      }
+
+      function setupProjectFilter() {
+        const d = state.dataset.detected;
+        const projects = new Map();
+        if (d.projectKey >= 0 || d.projectName >= 0) {
+          state.dataset.rows.forEach((row) => {
+            if (issueTypeRole(row[d.type]) === "other") return;
+            const id = projectIdOf(row);
+            if (!id) return;
+            const name = d.projectName >= 0 ? String(row[d.projectName] ?? "").trim() : "";
+            if (!projects.has(id)) projects.set(id, { id, name: name || id, count: 0 });
+            projects.get(id).count += 1;
+          });
+        }
+        state.projects = [...projects.values()].sort((a, b) => a.name.localeCompare(b.name));
+        let saved = "all";
+        try { saved = sessionStorage.getItem("rr_project_filter") || "all"; } catch {}
+        state.projectFilter = state.projects.some((p) => p.id === saved) ? saved : "all";
+
+        const select = byId("projectFilter");
+        select.innerHTML = "";
+        const total = state.projects.reduce((sum, p) => sum + p.count, 0);
+        select.append(new Option(`ทุกโปรเจค (${formatNumber(state.projects.length)})`, "all"));
+        state.projects.forEach((p) => {
+          // ตัด prefix แบบ [D2S][SIN26006] ออกให้ชื่อสั้นลง (ชื่อเต็มอยู่ใน tooltip)
+          const shortName = p.name.replace(/^(\s*\[[^\]]*\])+\s*/, "") || p.name;
+          const option = new Option(shortName, p.id);
+          option.title = p.id !== p.name ? `${p.name} (${p.id})` : p.name;
+          select.append(option);
+        });
+        select.value = state.projectFilter;
+        select.title = `เลือกโปรเจคที่จะแสดงรายงาน · รวม ${formatNumber(total)} รายการ`;
+      }
+
+      function currentProjectLabel() {
+        if (state.projectFilter === "all") return state.projects.length > 1 ? "ทุกโปรเจค" : (state.projects[0]?.name || "");
+        return state.projects.find((p) => p.id === state.projectFilter)?.name || state.projectFilter;
+      }
+
+      function datasetForAnalysis() {
+        if (state.projectFilter === "all") return state.dataset;
+        return { ...state.dataset, rows: state.dataset.rows.filter((row) => projectIdOf(row) === state.projectFilter) };
+      }
+
+      function analyze({ keepTab = false } = {}) {
         if (els.analyzeBtn.disabled) return;
 
         const config = {
@@ -1796,8 +1860,9 @@
           mapping: selectedMappingColumns()
         };
 
-        const storiesResult = classifyRows(state.dataset, "story", config);
-        const brResult = classifyRows(state.dataset, "br", { ...config, mapping: [] });
+        const source = datasetForAnalysis();
+        const storiesResult = classifyRows(source, "story", config);
+        const brResult = classifyRows(source, "br", { ...config, mapping: [] });
         const brIds = new Set(brResult.records.map((record) => record.id));
 
         const stories = storiesResult.records.map((story) => {
@@ -1869,11 +1934,11 @@
         byId("traceSearch").value = "";
         byId("traceFilter").value = "all";
         renderTraceability();
-        setActiveReportTab("overview");
+        setActiveReportTab(keepTab ? state.activeReportTab : "overview");
         showMessage(`วิเคราะห์สำเร็จ: พบ Story ที่ไม่ผูก BR ${formatNumber(storyUnlinked.length)} รายการ, BR ที่ไม่ผูก Story ${formatNumber(brUnlinked.length)} รายการ, Story ข้อมูลไม่ครบ ${formatNumber(storyQuality.items.length)} รายการ และ BR ข้อมูลไม่ครบ ${formatNumber(brQuality.items.length)} รายการ`, storyUnlinked.length || brUnlinked.length || storyQuality.items.length || brQuality.items.length ? "warning" : "success");
         els.results.hidden = false;
         els.importCard.hidden = true;
-        els.results.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (!keepTab) els.results.scrollIntoView({ behavior: "smooth", block: "start" });
 
         // Unlock sidebar tabs
         document.querySelectorAll("[data-report-tab]").forEach(tab => {
@@ -1968,7 +2033,8 @@
         const totalBrs = analysis.brs.length;
 
         const analyzedAtText = new Intl.DateTimeFormat("th-TH", { dateStyle: "medium", timeStyle: "short" }).format(analysis.analyzedAt);
-        byId("reportMeta").textContent = `${state.dataset.fileName} · วิเคราะห์เมื่อ ${analyzedAtText}`;
+        const projectText = state.projects.length > 1 ? ` · โปรเจค: ${currentProjectLabel()}` : "";
+        byId("reportMeta").textContent = `${state.dataset.fileName}${projectText} · วิเคราะห์เมื่อ ${analyzedAtText}`;
         byId("headerFileText").textContent = state.dataset.fileName;
         byId("headerTimeText").textContent = `วิเคราะห์เมื่อ ${analyzedAtText}`;
         byId("totalStories").textContent = formatNumber(totalStories);
@@ -2447,6 +2513,7 @@
         const totalBrs = a.brs.length;
         const rows = [["Section", "Item", "Count", "Percent", "Detail"]];
         rows.push(["Metadata", "Source", "", "", state.dataset.sourceUrl || state.dataset.fileName]);
+        if (state.projects.length > 1) rows.push(["Metadata", "Project", "", "", currentProjectLabel()]);
         rows.push(["Overview", "User Story ทั้งหมด", totalStories, formatPercent(percent(totalStories, totalStories)), ""]);
         a.storyStatuses.forEach((item) => rows.push(["User Story Status", item.status, item.count, formatPercent(percent(item.count, totalStories)), ""]));
         rows.push(["Overview", "Business Requirement ทั้งหมด", totalBrs, formatPercent(percent(totalBrs, totalBrs)), ""]);
@@ -2587,7 +2654,12 @@
           invalidateAnalysis();
           analyzeIfReady();
         }));
-      els.analyzeBtn.addEventListener("click", analyze);
+      els.analyzeBtn.addEventListener("click", () => analyze());
+      byId("projectFilter").addEventListener("change", (event) => {
+        state.projectFilter = event.target.value;
+        try { sessionStorage.setItem("rr_project_filter", state.projectFilter); } catch {}
+        analyze({ keepTab: true });
+      });
       els.resetBtn.addEventListener("click", reset);
       els.refreshBtn.addEventListener("click", reset);
       byId("storyQualitySearch").addEventListener("input", renderStoryQualityTable);

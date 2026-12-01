@@ -307,6 +307,17 @@ button, label[for] { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 1100px) { #headerTimeTag { display: none; } }
 @media (max-width: 640px) { .header-tags { display: none; } }
 
+/* Top bar project filter */
+.header-project { position: relative; display: inline-flex; align-items: center; margin-left: auto; flex-shrink: 0; }
+.header-project .material-symbols-outlined { position: absolute; left: 9px; font-size: 16px; color: var(--accent); pointer-events: none; }
+.header-project select { width: auto; max-width: 240px; min-height: 32px; padding: 4px 30px 4px 30px; font-size: 0.8rem; font-weight: 600; text-overflow: ellipsis; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (max-width: 1100px) { .header-project select { max-width: 180px; } }
+@media (max-width: 1600px) {
+  .app-header.has-project .header-actions .btn-label { display: none; }
+  .app-header.has-project .header-actions .btn.small { width: 34px; padding: 4px; justify-content: center; }
+}
+
 /* Top bar actions */
 .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .header-actions .btn.small { min-height: 32px; padding: 4px 12px; }
