@@ -7,9 +7,9 @@
   <title>Mapping Checker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chakra+Petch:wght@500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <a class="skip-link" href="#main">ข้ามไปยังเนื้อหาหลัก</a>
@@ -44,6 +44,12 @@
               data-report-tab="story" tabindex="-1">
               <span class="material-symbols-outlined">auto_stories</span>
               <span>User Story</span>
+            </button>
+            <button class="report-tab" id="report-tab-sprint" type="button" role="tab"
+              aria-selected="false" aria-controls="report-panel-sprint"
+              data-report-tab="sprint" tabindex="-1">
+              <span class="material-symbols-outlined">low_priority</span>
+              <span>Sprint Spillover</span>
             </button>
             <button class="report-tab" id="report-tab-trace" type="button" role="tab"
               aria-selected="false" aria-controls="report-panel-trace"
@@ -235,8 +241,15 @@
             </div>
           </div>
 
+          <section class="project-pick" id="projectPick" aria-labelledby="projectPickTitle" hidden>
+            <span class="material-symbols-outlined project-pick-icon" aria-hidden="true">folder_open</span>
+            <h3 id="projectPickTitle">เลือกโครงการเพื่อดูรายงาน</h3>
+            <p class="panel-sub" id="projectPickSub">ไฟล์นี้มีหลายโครงการ แท็บนี้จะแสดงทีละโครงการเพื่อไม่ให้ข้อมูลปนกัน · ภาพรวมของทุกโครงการดูได้ที่แท็บภาพรวม</p>
+            <div class="project-pick-list" id="projectPickList"></div>
+          </section>
+
           <section class="report-tab-panel" id="report-panel-overview" role="tabpanel" aria-labelledby="report-tab-overview" data-report-panel="overview" tabindex="0">
-            <div class="entity-summary-grid">
+            <div class="entity-summary-grid overview-single">
               <article class="kpi" style="--tone: var(--purple)" aria-labelledby="overview-br-total-label">
                 <span class="kpi-icon material-symbols-outlined" aria-hidden="true">assignment</span>
                 <span class="kpi-label" id="overview-br-total-label">Business Requirement ทั้งหมด</span>
@@ -250,7 +263,7 @@
               </article>
             </div>
 
-            <div class="entity-summary-grid">
+            <div class="entity-summary-grid overview-single">
               <article class="kpi" style="--tone: var(--blue)" aria-labelledby="overview-story-total-label">
                 <span class="kpi-icon material-symbols-outlined" aria-hidden="true">auto_stories</span>
                 <span class="kpi-label" id="overview-story-total-label">User Story ทั้งหมด</span>
@@ -263,6 +276,23 @@
                 <div class="status-list breakdown-list" id="overviewStoryStatusList"></div>
               </article>
             </div>
+
+            <div class="project-kpis" id="overviewAllSummary" hidden>
+              <article class="kpi"><span class="kpi-label">โปรเจค</span><strong class="kpi-value" id="allProjectCount">0</strong><span class="kpi-note">ในไฟล์นี้</span></article>
+              <article class="kpi" style="--tone: var(--purple)"><span class="kpi-label">Business Requirement</span><strong class="kpi-value" id="allBrCount">0</strong><span class="kpi-note" id="allBrDone">Done 0%</span></article>
+              <article class="kpi" style="--tone: var(--blue)"><span class="kpi-label">User Story</span><strong class="kpi-value" id="allStoryCount">0</strong><span class="kpi-note" id="allStoryDone">Done 0%</span></article>
+              <article class="kpi" style="--tone: var(--red)"><span class="kpi-label">ต้องตามต่อ</span><strong class="kpi-value" id="allIssueCount">0</strong><span class="kpi-note" id="allIssueNote">ไม่ผูกกัน</span></article>
+            </div>
+
+            <article class="panel project-breakdown" id="overviewProjectBreakdown" aria-labelledby="overview-project-title" hidden>
+              <div class="project-breakdown-head">
+                <div>
+                  <h3 id="overview-project-title">แยกตามโปรเจค</h3>
+                  <p class="panel-sub" id="overviewProjectSub">สัดส่วนสถานะของ Business Requirement และ User Story ในแต่ละโปรเจค · คลิกชื่อโปรเจคเพื่อดูรายงานเฉพาะโปรเจคนั้น</p>
+                </div>
+              </div>
+              <div class="project-compare" id="overviewProjectList"></div>
+            </article>
           </section>
 
           <section class="report-tab-panel" id="report-panel-story" role="tabpanel" aria-labelledby="report-tab-story" data-report-panel="story" tabindex="0" hidden>
@@ -451,6 +481,82 @@
               </div>
               <div class="empty-table" id="emptyBrQuality" hidden>ไม่พบ Business Requirement ที่ข้อมูลไม่ครบถ้วนตามตัวกรอง</div>
             </article>
+          </section>
+
+          <section class="report-tab-panel" id="report-panel-sprint" role="tabpanel" aria-labelledby="report-tab-sprint" data-report-panel="sprint" tabindex="0" hidden>
+            <div class="sprint-empty panel" id="sprintMoveEmpty" hidden></div>
+            <div id="sprintMoveContent">
+              <div class="sprint-stats" id="sprintMoveStats"></div>
+
+              <article class="panel sprint-chart-panel" aria-labelledby="sprint-chart-title">
+                <div class="sprint-panel-head">
+                  <div>
+                    <h3 id="sprint-chart-title">สรุปผล Sprint</h3>
+                    <p class="panel-sub" id="sprintChartSub">แถบโค้งสีส้มคือ Story ที่ถูกยกจาก Sprint หนึ่งไปอีก Sprint · คลิกแท่งเพื่อกรองตารางด้านล่าง</p>
+                  </div>
+                  <label class="sprint-series" id="sprintSeriesWrap" hidden>
+                    <span class="sr-only">เลือกชุด Sprint</span>
+                    <select id="sprintSeriesSelect" aria-label="เลือกชุด Sprint"></select>
+                  </label>
+                </div>
+                <div class="sprint-legend" aria-label="คำอธิบายสี">
+                  <span><i style="--sw: var(--green)"></i>ปิด Done ได้ใน Sprint นี้</span>
+                  <span><i style="--sw: var(--amber)"></i>ยกไป Sprint ถัดไป</span>
+                  <span><i style="--sw: var(--line-strong)"></i>อยู่ Sprint ล่าสุดแต่ยังไม่ Done</span>
+                  <span><i class="is-ribbon"></i>เส้นทางที่ Story ถูกยกไป</span>
+                </div>
+                <div class="sprint-chart" id="sprintChart">
+                  <svg id="sprintChartSvg" role="img" aria-label="กราฟแท่งจำนวน User Story ต่อ Sprint แยกตามปิดได้และยกไป"></svg>
+                  <div class="sprint-tip" id="sprintChartTip" hidden></div>
+                </div>
+              </article>
+
+              <article class="card table-panel sprint-journey-panel" aria-labelledby="sprint-journey-title">
+                <div class="table-head">
+                  <div class="section-heading">
+                    <h3 id="sprint-journey-title">ประวัติ Sprint ของ Story</h3>
+                    <span class="step-badge" id="sprintJourneyBadge">0 รายการ</span>
+                  </div>
+                  <p class="panel-sub">ดูว่า Story เริ่มที่ Sprint ไหนและปิด Done ได้ที่ Sprint ไหน</p>
+                  <div class="sprint-dot-legend" aria-label="คำอธิบายจุด">
+                    <span><i class="dot dot-carry"></i>Sprint ที่ถูกยกออก</span>
+                    <span><i class="dot dot-done"></i>Sprint ที่ Done</span>
+                    <span><i class="dot dot-open"></i>ยังไม่ Done</span>
+                  </div>
+                  <div class="table-toolbar sprint-toolbar">
+                    <div class="search-wrap">
+                      <span class="material-symbols-outlined">search</span>
+                      <input type="search" id="sprintJourneySearch" placeholder="ค้นหา Key, Summary หรือ Assignee" aria-label="ค้นหาในเส้นทาง Sprint">
+                    </div>
+                    <select id="sprintJourneyFilter" aria-label="กรองเส้นทาง Sprint">
+                      <option value="moved">เฉพาะที่ถูกยกข้าม Sprint</option>
+                      <option value="multi">ข้าม 3 Sprint ขึ้นไป</option>
+                      <option value="open">ถูกยกแล้วยังไม่ Done</option>
+                      <option value="all">ทุก Story ที่มี Sprint</option>
+                    </select>
+                    <button class="sprint-focus-chip" type="button" id="sprintFocusChip" hidden></button>
+                  </div>
+                </div>
+                <div class="table-wrap">
+                  <table class="sprint-journey-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">User Story</th>
+                        <th scope="col">Summary</th>
+                        <th scope="col">เส้นทาง Sprint</th>
+                        <th scope="col">เริ่ม</th>
+                        <th scope="col">Done ที่</th>
+                        <th scope="col" class="num">จำนวน Sprint</th>
+                        <th scope="col">สถานะ</th>
+                        <th scope="col" class="num">SP</th>
+                      </tr>
+                    </thead>
+                    <tbody id="sprintJourneyBody"></tbody>
+                  </table>
+                </div>
+                <div class="empty-table" id="sprintJourneyEmpty" hidden>ไม่พบ User Story ตามตัวกรอง</div>
+              </article>
+            </div>
           </section>
 
           <section class="report-tab-panel" id="report-panel-trace" role="tabpanel" aria-labelledby="report-tab-trace" data-report-panel="trace" tabindex="0" hidden>
@@ -807,6 +913,334 @@
       }
 
 
+      /* ===== แท็บ การโยกย้าย Sprint: Stacked bar + เส้นยกไป และเส้นทาง Sprint ราย Story ===== */
+      const sprintMoveState = { data: null, seriesKey: null, focus: null };
+
+      function escapeSvgText(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+      }
+
+      // "[SIN26006-1] Sprint 3" → { prefix: "[SIN26006-1]", num: 3 } · "Sprint#5" → { prefix: "", num: 5 }
+      function parseSprintName(name) {
+        const text = String(name ?? "").trim();
+        const match = text.match(/^(.*?)(\d+)\s*$/);
+        if (!match) return null;
+        const prefix = match[1].replace(/sprint/gi, " ").replace(/[\s#\-_:.]+$/g, "").replace(/\s+/g, " ").trim();
+        return { name: text, prefix, key: prefix.toLowerCase(), num: Number(match[2]) };
+      }
+
+      function buildSprintMoves(stories) {
+        const parsedByStory = stories.map((story) => ({
+          story,
+          parts: story.sprints.map(parseSprintName).filter(Boolean)
+        }));
+
+        // ชุด Sprint ที่ไม่มี prefix (เช่น Sprint#1) รวมเข้ากับชุดที่มี prefix ถ้ามีชุดเดียวและเลขไม่ชนกัน
+        const numsByKey = new Map();
+        parsedByStory.forEach(({ parts }) => parts.forEach((p) => {
+          if (!numsByKey.has(p.key)) numsByKey.set(p.key, { prefix: p.prefix, nums: new Set() });
+          numsByKey.get(p.key).nums.add(p.num);
+        }));
+        const prefixed = [...numsByKey.keys()].filter((key) => key);
+        let mergeEmptyInto = null;
+        if (numsByKey.has("") && prefixed.length === 1) {
+          const target = numsByKey.get(prefixed[0]).nums;
+          if (![...numsByKey.get("").nums].some((num) => target.has(num))) mergeEmptyInto = prefixed[0];
+        }
+
+        const seriesMap = new Map();
+        const getSeries = (key, prefix) => {
+          if (!seriesMap.has(key)) seriesMap.set(key, { key, prefix, sprints: new Map(), flows: new Map(), journeys: [], projectCounts: new Map() });
+          return seriesMap.get(key);
+        };
+
+        parsedByStory.forEach(({ story, parts }) => {
+          const groups = new Map();
+          parts.forEach((p) => {
+            const key = p.key === "" && mergeEmptyInto ? mergeEmptyInto : p.key;
+            if (!groups.has(key)) groups.set(key, { prefix: key === p.key ? p.prefix : numsByKey.get(key).prefix, items: new Map() });
+            if (!groups.get(key).items.has(p.num)) groups.get(key).items.set(p.num, p.name);
+          });
+          groups.forEach((group, key) => {
+            const series = getSeries(key, group.prefix);
+            const nums = [...group.items.keys()].sort((a, b) => a - b);
+            const done = isStrictDoneStatus(story.status);
+            nums.forEach((num, index) => {
+              if (!series.sprints.has(num)) series.sprints.set(num, { num, name: group.items.get(num), done: 0, carry: 0, open: 0, carriedIn: 0 });
+              const s = series.sprints.get(num);
+              const isLast = index === nums.length - 1;
+              if (!isLast) s.carry += 1;
+              else if (done) s.done += 1;
+              else s.open += 1;
+              if (index > 0) s.carriedIn += 1;
+              if (!isLast) {
+                const flowKey = `${num}>${nums[index + 1]}`;
+                series.flows.set(flowKey, (series.flows.get(flowKey) || 0) + 1);
+              }
+            });
+            series.journeys.push({ story, nums, done });
+            if (story.project) series.projectCounts.set(story.project, (series.projectCounts.get(story.project) || 0) + 1);
+          });
+        });
+
+        const projectName = (id) => {
+          const name = state.projects.find((p) => p.id === id)?.name || id;
+          return name.replace(/^(\s*\[[^\]]*\])+\s*/, "") || name; // ใช้ชื่อสั้นแบบเดียวกับ Project filter
+        };
+        const series = [...seriesMap.values()].map((s) => {
+          // ชื่อโปรเจคของชุด Sprint = โปรเจคที่มี Story อยู่ในชุดนี้มากที่สุด
+          const topProject = [...s.projectCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+          const project = topProject ? projectName(topProject) : "";
+          const sprintSet = s.prefix || "Sprint (ไม่มี prefix)";
+          return {
+          ...s,
+          project,
+          sprintSet,
+          label: project || sprintSet,
+          sprints: [...s.sprints.values()].sort((a, b) => a.num - b.num),
+          flows: [...s.flows.entries()].map(([k, v]) => { const [from, to] = k.split(">").map(Number); return { from, to, count: v }; }).sort((a, b) => a.from - b.from || a.to - b.to),
+          movedCount: s.journeys.filter((j) => j.nums.length > 1).length
+          };
+        }).sort((a, b) => b.movedCount - a.movedCount || b.journeys.length - a.journeys.length || a.label.localeCompare(b.label));
+
+        return { series, storiesWithSprint: parsedByStory.filter((p) => p.parts.length).length };
+      }
+
+      function renderSprintMoves() {
+        const a = state.analysis;
+        if (!a) return;
+        const data = buildSprintMoves(a.stories);
+        sprintMoveState.data = data;
+        sprintMoveState.focus = null;
+        const emptyBox = byId("sprintMoveEmpty");
+        const content = byId("sprintMoveContent");
+        if (!data.series.length) {
+          emptyBox.textContent = a.stories.length && state.dataset?.detected?.sprint?.length === 0
+            ? "ไม่พบคอลัมน์ Sprint ในไฟล์ จึงยังดูการโยกย้าย Sprint ไม่ได้"
+            : "ไม่พบ User Story ที่มีชื่อ Sprint (ต้องลงท้ายด้วยเลข Sprint เช่น Sprint 3)";
+          emptyBox.hidden = false;
+          content.hidden = true;
+          return;
+        }
+        emptyBox.hidden = true;
+        content.hidden = false;
+
+        if (!data.series.some((s) => s.key === sprintMoveState.seriesKey)) sprintMoveState.seriesKey = data.series[0].key;
+        const select = byId("sprintSeriesSelect");
+        select.replaceChildren(...data.series.map((s) => {
+          const option = el("option", "", `${s.project ? `${s.project} ${s.sprintSet}` : s.sprintSet} · ยกข้าม ${formatNumber(s.movedCount)} Story`);
+          option.value = s.key;
+          return option;
+        }));
+        select.value = sprintMoveState.seriesKey;
+        byId("sprintSeriesWrap").hidden = data.series.length < 2;
+        renderSprintSeries();
+      }
+
+      function currentSprintSeries() {
+        const data = sprintMoveState.data;
+        return data?.series.find((s) => s.key === sprintMoveState.seriesKey) || data?.series[0] || null;
+      }
+
+      function renderSprintSeries() {
+        const series = currentSprintSeries();
+        if (!series) return;
+        const moved = series.journeys.filter((j) => j.nums.length > 1);
+        const multi = moved.filter((j) => j.nums.length >= 3);
+        const movedOpen = moved.filter((j) => !j.done);
+        const worst = series.sprints.reduce((best, s) => {
+          const total = s.done + s.carry + s.open;
+          const rate = total ? s.carry / total : 0;
+          return !best || rate > best.rate || (rate === best.rate && s.carry > best.s.carry) ? { s, rate, total } : best;
+        }, null);
+
+        const stats = [
+          { label: "Story ที่ถูกยกข้าม Sprint", value: formatNumber(moved.length), note: `${formatPercent(percent(moved.length, series.journeys.length))} ของ ${formatNumber(series.journeys.length)} Story ที่มี Sprint`, tone: "var(--amber)" },
+          { label: "ข้าม 3 Sprint ขึ้นไป", value: formatNumber(multi.length), note: "ควรคุยเรื่องขนาดหรือ dependency", tone: "var(--red)" },
+          { label: "อัตรายกไปสูงสุด", value: worst && worst.s.carry ? formatPercent(worst.rate * 100) : "0%", note: worst && worst.s.carry ? `Sprint ${worst.s.num} · ยกไป ${formatNumber(worst.s.carry)} จาก ${formatNumber(worst.total)}` : "ไม่มี Sprint ที่ยกงานไป", tone: "var(--amber)" },
+          { label: "ถูกยกแล้วยังไม่ Done", value: formatNumber(movedOpen.length), note: "ยังค้างอยู่ใน Sprint ล่าสุด", tone: "var(--blue)" }
+        ];
+        byId("sprintMoveStats").replaceChildren(...stats.map((s) => {
+          const card = el("article", "sprint-stat");
+          card.style.setProperty("--tone", s.tone);
+          card.append(el("span", "sprint-stat-label", s.label), el("strong", "sprint-stat-value", s.value), el("span", "sprint-stat-note", s.note));
+          return card;
+        }));
+        byId("sprintChartSub").textContent = `${series.project || series.sprintSet} · แถบโค้งสีส้มคือ Story ที่ถูกยกจาก Sprint หนึ่งไปอีก Sprint · คลิกแท่งเพื่อกรองตารางด้านล่าง`;
+        drawSprintChart();
+        renderSprintJourneyTable();
+      }
+
+      function drawSprintChart() {
+        const series = currentSprintSeries();
+        const svg = byId("sprintChartSvg");
+        if (!series || !svg) return;
+        const W = svg.clientWidth;
+        const H = svg.clientHeight;
+        if (!W || !H) return;
+        const narrow = W < 520;
+        const m = { l: narrow ? 30 : 40, r: 8, t: 26, b: 30 };
+        const iw = W - m.l - m.r;
+        const ih = H - m.t - m.b;
+        const sprints = series.sprints;
+        const maxTotal = Math.max(1, ...sprints.map((s) => s.done + s.carry + s.open));
+        const tickStep = maxTotal <= 10 ? 2 : maxTotal <= 25 ? 5 : maxTotal <= 60 ? 10 : Math.ceil(maxTotal / 50) * 10;
+        const top = Math.ceil(maxTotal / tickStep) * tickStep;
+        const step = iw / sprints.length;
+        const bw = Math.max(10, Math.min(54, step * 0.42));
+        const y = (v) => m.t + ih - (v / top) * ih;
+        const x = (i) => m.l + step * i + step / 2 - bw / 2;
+        const indexOf = new Map(sprints.map((s, i) => [s.num, i]));
+        const focus = sprintMoveState.focus;
+        let g = "";
+
+        for (let t = 0; t <= top; t += tickStep) {
+          g += `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}"/>`;
+          g += `<text class="axis" x="${m.l - 8}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+        }
+
+        // แถบโค้ง: ออกจากส่วน "ยกไป" ของ Sprint ต้นทาง ไปลงฐานของ Sprint ปลายทาง
+        const outUsed = new Map();
+        const inUsed = new Map();
+        series.flows.forEach((flow) => {
+          const i = indexOf.get(flow.from);
+          const j = indexOf.get(flow.to);
+          const src = sprints[i];
+          if (i === undefined || j === undefined || !src.carry) return;
+          const carryTop = y(src.done + src.carry);
+          const carryBottom = y(src.done);
+          const h = carryBottom - carryTop;
+          const usedOut = outUsed.get(flow.from) || 0;
+          const s0 = carryTop + h * usedOut;
+          const s1 = s0 + h * (flow.count / src.carry);
+          outUsed.set(flow.from, usedOut + flow.count / src.carry);
+          const usedIn = inUsed.get(flow.to) || 0;
+          const t1 = y(0) - usedIn;
+          const t0 = t1 - (flow.count / top) * ih;
+          inUsed.set(flow.to, usedIn + (flow.count / top) * ih);
+          const x0 = x(i) + bw;
+          const x1 = x(j);
+          const cx = (x0 + x1) / 2;
+          const dim = focus !== null && focus !== flow.from && focus !== flow.to ? " is-dim" : "";
+          g += `<path class="ribbon${dim}" d="M${x0},${s0} C${cx},${s0} ${cx},${t0} ${x1},${t0} L${x1},${t1} C${cx},${t1} ${cx},${s1} ${x0},${s1}Z"><title>${formatNumber(flow.count)} Story จาก Sprint ${flow.from} → Sprint ${flow.to}</title></path>`;
+        });
+
+        sprints.forEach((s, i) => {
+          const X = x(i);
+          const segs = [["done", s.done], ["carry", s.carry], ["open", s.open]].filter((seg) => seg[1] > 0);
+          const dim = focus !== null && focus !== s.num ? " is-dim" : "";
+          let base = 0;
+          segs.forEach(([kind, v], si) => {
+            const y0 = y(base + v);
+            const y1 = y(base) - (base ? 2 : 0);
+            const h = Math.max(1, y1 - y0);
+            const r = si === segs.length - 1 ? Math.min(4, h) : 0;
+            g += r
+              ? `<path class="seg seg-${kind}${dim}" d="M${X},${y1} V${y0 + r} Q${X},${y0} ${X + r},${y0} H${X + bw - r} Q${X + bw},${y0} ${X + bw},${y0 + r} V${y1}Z"/>`
+              : `<rect class="seg seg-${kind}${dim}" x="${X}" y="${y0}" width="${bw}" height="${h}"/>`;
+            base += v;
+          });
+          const total = s.done + s.carry + s.open;
+          g += `<text class="bar-total" x="${X + bw / 2}" y="${y(total) - 8}" text-anchor="middle">${formatNumber(total)}</text>`;
+          g += `<text class="axis${focus === s.num ? " is-focus" : ""}" x="${X + bw / 2}" y="${H - 10}" text-anchor="middle">${narrow ? "S" : "Sprint "}${s.num}</text>`;
+          g += `<rect class="hit" data-num="${s.num}" x="${m.l + step * i}" y="${m.t}" width="${step}" height="${ih + m.b}" tabindex="0" role="button" aria-label="Sprint ${s.num}: ทั้งหมด ${total}, ปิดได้ ${s.done}, ยกไป ${s.carry}${s.open ? `, ยังไม่ Done ${s.open}` : ""}"/>`;
+        });
+        svg.innerHTML = g;
+      }
+
+      function showSprintTip(event) {
+        const hit = event.target.closest?.(".hit");
+        const tip = byId("sprintChartTip");
+        if (!hit) { tip.hidden = true; return; }
+        const series = currentSprintSeries();
+        const s = series?.sprints.find((item) => item.num === Number(hit.dataset.num));
+        if (!s) return;
+        const total = s.done + s.carry + s.open;
+        tip.replaceChildren(
+          el("strong", "", `${s.name} · ${formatNumber(total)} Story`),
+          el("span", "", `รับมาจาก Sprint ก่อน: ${formatNumber(s.carriedIn)}`),
+          el("span", "", `ปิด Done ได้: ${formatNumber(s.done)}`),
+          el("span", "", `ยกไป Sprint ถัดไป: ${formatNumber(s.carry)}`),
+          ...(s.open ? [el("span", "", `ยังไม่ Done: ${formatNumber(s.open)}`)] : [])
+        );
+        tip.hidden = false;
+        const box = byId("sprintChart").getBoundingClientRect();
+        const rect = hit.getBoundingClientRect();
+        const px = event.clientX ?? rect.left + rect.width / 2;
+        const py = event.clientY ?? rect.top + 40;
+        let left = px - box.left + 14;
+        if (left + tip.offsetWidth > box.width) left = px - box.left - tip.offsetWidth - 14;
+        tip.style.left = `${Math.max(0, left)}px`;
+        tip.style.top = `${Math.max(0, py - box.top - 10)}px`;
+      }
+
+      function setSprintFocus(num) {
+        sprintMoveState.focus = sprintMoveState.focus === num ? null : num;
+        drawSprintChart();
+        renderSprintJourneyTable();
+      }
+
+      function sprintPathSvg(allNums, nums, done) {
+        const w = 200;
+        const pad = 8;
+        const pos = new Map(allNums.map((num, i) => [num, allNums.length > 1 ? pad + (i * (w - pad * 2)) / (allNums.length - 1) : w / 2]));
+        let o = allNums.map((num) => `<circle class="p-slot" cx="${pos.get(num)}" cy="11" r="2"/>`).join("");
+        if (nums.length > 1) o += `<line class="p-line" x1="${pos.get(nums[0])}" x2="${pos.get(nums[nums.length - 1])}" y1="11" y2="11"/>`;
+        nums.forEach((num, i) => {
+          const last = i === nums.length - 1;
+          const cls = !last ? "p-carry" : done ? "p-done" : "p-open";
+          o += `<circle class="${cls}" cx="${pos.get(num)}" cy="11" r="5"><title>Sprint ${num}</title></circle>`;
+        });
+        return `<svg class="sprint-path" viewBox="0 0 ${w} 22" preserveAspectRatio="none" role="img" aria-label="Sprint ${nums.join(" → ")}">${o}</svg>`;
+      }
+
+      function renderSprintJourneyTable() {
+        const series = currentSprintSeries();
+        const body = byId("sprintJourneyBody");
+        if (!series || !body) return;
+        const query = byId("sprintJourneySearch").value.trim().toLowerCase();
+        const filter = byId("sprintJourneyFilter").value;
+        const focus = sprintMoveState.focus;
+        const allNums = series.sprints.map((s) => s.num);
+        let rows = series.journeys.slice();
+        if (filter === "moved") rows = rows.filter((j) => j.nums.length > 1);
+        if (filter === "multi") rows = rows.filter((j) => j.nums.length >= 3);
+        if (filter === "open") rows = rows.filter((j) => j.nums.length > 1 && !j.done);
+        if (focus !== null) rows = rows.filter((j) => j.nums.includes(focus));
+        if (query) rows = rows.filter((j) => [j.story.displayId, j.story.summary, j.story.assignee, j.story.status].join(" ").toLowerCase().includes(query));
+        rows.sort((p, q) => q.nums.length - p.nums.length || p.nums[0] - q.nums[0] || p.story.displayId.localeCompare(q.story.displayId, "en", { numeric: true }));
+
+        const chip = byId("sprintFocusChip");
+        chip.hidden = focus === null;
+        if (focus !== null) {
+          chip.replaceChildren(el("span", "", `Sprint ${focus}`), icon("close"));
+          chip.setAttribute("aria-label", `ล้างตัวกรอง Sprint ${focus}`);
+        }
+
+        const frag = document.createDocumentFragment();
+        rows.forEach((j) => {
+          const tr = document.createElement("tr");
+          const key = el("td", "sprint-key", j.story.displayId);
+          const summary = el("td", "sprint-summary", j.story.summary || "-");
+          summary.title = j.story.summary || "";
+          const path = el("td", "sprint-path-cell");
+          path.innerHTML = sprintPathSvg(allNums, j.nums, j.done);
+          const start = el("td", "nowrap", `Sprint ${j.nums[0]}`);
+          const doneAt = el("td", "nowrap" + (j.done ? " is-done" : " is-pending"), j.done ? `Sprint ${j.nums[j.nums.length - 1]}` : "ยังไม่ Done");
+          const count = el("td", "num", formatNumber(j.nums.length));
+          const status = el("td", "nowrap");
+          const dot = el("span", "sprint-status-dot");
+          dot.style.setProperty("--tone", statusColor(j.story.status));
+          status.append(dot, document.createTextNode(j.story.status));
+          const sp = el("td", "num", j.story.storyPoints || "-");
+          tr.append(key, summary, path, start, doneAt, count, status, sp);
+          frag.append(tr);
+        });
+        body.replaceChildren(frag);
+        byId("sprintJourneyBadge").textContent = `${formatNumber(rows.length)} รายการ`;
+        byId("sprintJourneyEmpty").hidden = rows.length > 0;
+      }
+
       /* Top bar: แสดงชื่อแท็บที่เปิดอยู่ (หลังวิเคราะห์แล้ว) และปุ่ม action เฉพาะตอนมีผลลัพธ์ */
       const DEFAULT_HEADER_TITLE = "ระบบตรวจสอบความสมบูรณ์และ Mapping";
       function syncHeaderTitle(tabLabel, tabIcon) {
@@ -852,6 +1286,7 @@
         panels.forEach((panel) => {
           panel.hidden = panel.dataset.reportPanel !== state.activeReportTab;
         });
+        applyProjectPick();
 
         if (focusTab) activeTab.focus();
       }
@@ -1601,6 +2036,7 @@
           const record = {
             id,
             displayId: idRaw || id,
+            project: projectIdOf(row),
             status: String(row[config.status] ?? "").trim() || "ไม่ระบุสถานะ",
             summary: config.summary >= 0 ? String(row[config.summary] ?? "").trim() : "",
             created: config.created >= 0 ? String(row[config.created] ?? "").trim() : "",
@@ -1934,6 +2370,7 @@
         byId("traceSearch").value = "";
         byId("traceFilter").value = "all";
         renderTraceability();
+        renderSprintMoves();
         setActiveReportTab(keepTab ? state.activeReportTab : "overview");
         showMessage(`วิเคราะห์สำเร็จ: พบ Story ที่ไม่ผูก BR ${formatNumber(storyUnlinked.length)} รายการ, BR ที่ไม่ผูก Story ${formatNumber(brUnlinked.length)} รายการ, Story ข้อมูลไม่ครบ ${formatNumber(storyQuality.items.length)} รายการ และ BR ข้อมูลไม่ครบ ${formatNumber(brQuality.items.length)} รายการ`, storyUnlinked.length || brUnlinked.length || storyQuality.items.length || brQuality.items.length ? "warning" : "success");
         els.results.hidden = false;
@@ -2026,6 +2463,210 @@
         container.append(list);
       }
 
+      /* ---------- แยกตามโปรเจค (แสดงเมื่อเลือก "ทุกโปรเจค" และไฟล์มีมากกว่า 1 โปรเจค) ---------- */
+      const STATUS_GROUPS = [
+        { key: "done", label: "Done", color: "var(--green)" },
+        { key: "progress", label: "In Progress", color: "var(--blue)" },
+        { key: "todo", label: "To Do", color: "var(--amber)" },
+        { key: "blocked", label: "Blocked / Cancelled", color: "var(--red)" },
+        { key: "other", label: "อื่น ๆ", color: "var(--purple)" }
+      ];
+
+      // จัดกลุ่มสถานะแบบเดียวกับสีใน statusColor()
+      function statusGroupKey(status) {
+        const value = normalizeHeader(status);
+        if (isDoneStatus(value)) return "done";
+        if (/progress|doing|develop|review|test/.test(value)) return "progress";
+        if (/block|reject|cancel|fail/.test(value)) return "blocked";
+        if (/open|to do|todo|backlog|parking/.test(value)) return "todo";
+        return "other";
+      }
+
+      function shortProjectName(id) {
+        const name = state.projects.find((p) => p.id === id)?.name || id;
+        return name.replace(/^(\s*\[[^\]]*\])+\s*/, "") || name; // ชื่อสั้นแบบเดียวกับ Project filter
+      }
+
+      function isMultiProjectView() {
+        return state.projectFilter === "all" && state.projects.length > 1;
+      }
+
+      function selectProject(id) {
+        const select = byId("projectFilter");
+        if (!select || ![...select.options].some((o) => o.value === id)) return;
+        select.value = id;
+        select.dispatchEvent(new Event("change"));
+      }
+
+      function groupStatuses(records) {
+        const groups = new Map(STATUS_GROUPS.map((g) => [g.key, { ...g, count: 0, statuses: new Map() }]));
+        records.forEach((record) => {
+          const g = groups.get(statusGroupKey(record.status));
+          g.count += 1;
+          g.statuses.set(record.status, (g.statuses.get(record.status) || 0) + 1);
+        });
+        return [...groups.values()];
+      }
+
+      function buildProjectStats(a) {
+        const byProject = (list) => {
+          const map = new Map();
+          list.forEach((r) => { if (!map.has(r.project)) map.set(r.project, []); map.get(r.project).push(r); });
+          return (id) => map.get(id) || [];
+        };
+        const stories = byProject(a.stories);
+        const brs = byProject(a.brs);
+        const storyUnlinked = byProject(a.storyUnlinked);
+        const brUnlinked = byProject(a.brUnlinked);
+        return state.projects
+          .map((p) => {
+            const s = stories(p.id);
+            const b = brs(p.id);
+            return {
+              id: p.id,
+              name: shortProjectName(p.id),
+              fullName: p.id !== p.name ? `${p.name} (${p.id})` : p.name,
+              stories: s.length,
+              brs: b.length,
+              storyGroups: groupStatuses(s),
+              brGroups: groupStatuses(b),
+              storyDone: s.filter((r) => statusGroupKey(r.status) === "done").length,
+              brDone: b.filter((r) => statusGroupKey(r.status) === "done").length,
+              storyUnlinked: storyUnlinked(p.id).length,
+              brUnlinked: brUnlinked(p.id).length
+            };
+          })
+          .filter((p) => p.stories || p.brs);
+      }
+
+      function projectNameButton(p) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "project-name-btn";
+        btn.textContent = p.name;
+        btn.title = `${p.fullName} · คลิกเพื่อดูเฉพาะโปรเจคนี้`;
+        btn.addEventListener("click", () => selectProject(p.id));
+        return btn;
+      }
+
+      function buildStackRow(typeLabel, total, groups, done) {
+        const row = document.createElement("div");
+        row.className = "pc-row";
+        const type = document.createElement("span");
+        type.className = "pc-type";
+        type.textContent = typeLabel;
+        const count = document.createElement("strong");
+        count.className = "pc-total";
+        count.textContent = formatNumber(total);
+        const bar = document.createElement("div");
+        bar.className = "pc-bar";
+        bar.setAttribute("role", "img");
+        const present = groups.filter((g) => g.count);
+        bar.setAttribute("aria-label", `${typeLabel} ${formatNumber(total)} รายการ: ` + present.map((g) => `${g.label} ${formatNumber(g.count)}`).join(", "));
+        present.forEach((g) => {
+          const seg = document.createElement("span");
+          seg.style.width = `${percent(g.count, total)}%`;
+          seg.style.setProperty("--seg", g.color);
+          const detail = [...g.statuses.entries()].sort((x, y) => y[1] - x[1]).map(([st, n]) => `${st} ${formatNumber(n)}`).join(", ");
+          seg.title = `${g.label}: ${formatNumber(g.count)} (${formatPercent(percent(g.count, total))})\n${detail}`;
+          bar.append(seg);
+        });
+        if (!total) bar.classList.add("is-empty");
+        const donePct = document.createElement("span");
+        donePct.className = "pc-done";
+        donePct.innerHTML = total ? `<b>${formatPercent(percent(done, total))}</b> Done` : "–";
+        const caption = document.createElement("div");
+        caption.className = "pc-caption";
+        present.forEach((g) => {
+          const item = document.createElement("span");
+          item.style.setProperty("--seg", g.color);
+          item.textContent = `${g.label} ${formatNumber(g.count)}`;
+          caption.append(item);
+        });
+        if (!total) caption.textContent = "ไม่มีรายการ";
+        row.append(type, count, bar, donePct, caption);
+        return row;
+      }
+
+      function renderOverviewProjects(stats) {
+        const list = byId("overviewProjectList");
+        list.replaceChildren();
+        stats.forEach((p) => {
+          const block = document.createElement("section");
+          block.className = "pc-project";
+          const head = document.createElement("div");
+          head.className = "pc-project-head";
+          head.append(projectNameButton(p));
+          block.append(
+            head,
+            buildStackRow("Business Requirement", p.brs, p.brGroups, p.brDone),
+            buildStackRow("User Story", p.stories, p.storyGroups, p.storyDone)
+          );
+          list.append(block);
+        });
+        byId("overviewProjectSub").textContent = `สัดส่วนสถานะของ Business Requirement และ User Story ใน ${formatNumber(stats.length)} โปรเจค · ชี้ที่แถบเพื่อดูสถานะจริง · คลิกชื่อโปรเจคเพื่อดูรายงานเฉพาะโปรเจคนั้น`;
+      }
+
+      // แท็บอื่นนอกจากภาพรวม: ถ้าเลือก "ทุกโปรเจค" ให้เลือกโครงการก่อน (ไม่แสดงข้อมูลปนกัน)
+      function applyProjectPick() {
+        const pick = byId("projectPick");
+        if (!pick) return;
+        const need = Boolean(state.analysis) && isMultiProjectView() && state.activeReportTab !== "overview";
+        pick.hidden = !need;
+        if (!need) return;
+        document.querySelectorAll("[data-report-panel]").forEach((panel) => { panel.hidden = true; });
+        const tab = document.querySelector(`[data-report-tab="${state.activeReportTab}"]`);
+        const spans = tab ? tab.querySelectorAll("span") : [];
+        const tabLabel = spans[spans.length - 1]?.textContent.trim() || "รายงาน";
+        byId("projectPickTitle").textContent = `เลือกโครงการเพื่อดู ${tabLabel}`;
+        let last = "";
+        try { last = sessionStorage.getItem("rr_last_project") || ""; } catch {}
+        const list = byId("projectPickList");
+        list.replaceChildren();
+        buildProjectStats(state.analysis).forEach((p) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "project-pick-card";
+          btn.title = p.fullName;
+          const name = document.createElement("strong");
+          name.textContent = p.name;
+          const meta = document.createElement("span");
+          meta.textContent = `BR ${formatNumber(p.brs)} · Story ${formatNumber(p.stories)}`;
+          btn.append(name, meta);
+          if (p.id === last) {
+            const badge = document.createElement("em");
+            badge.textContent = "ดูล่าสุด";
+            btn.append(badge);
+            btn.classList.add("is-last");
+          }
+          const arrow = document.createElement("span");
+          arrow.className = "material-symbols-outlined";
+          arrow.setAttribute("aria-hidden", "true");
+          arrow.textContent = "arrow_forward";
+          btn.append(arrow);
+          btn.addEventListener("click", () => selectProject(p.id));
+          list.append(btn);
+        });
+      }
+
+      function renderProjectBreakdowns(a) {
+        const show = isMultiProjectView();
+        ["overviewAllSummary", "overviewProjectBreakdown"].forEach((id) => { byId(id).hidden = !show; });
+        // ทุกโปรเจค = มุมมองเปรียบเทียบ · เลือกโปรเจคเดียว = มุมมองสถานะแบบเดิม
+        document.querySelectorAll("#report-panel-overview .overview-single").forEach((el) => { el.hidden = show; });
+        if (!show) return;
+        const stats = buildProjectStats(a);
+        const sum = (k) => stats.reduce((t, p) => t + p[k], 0);
+        byId("allProjectCount").textContent = formatNumber(stats.length);
+        byId("allBrCount").textContent = formatNumber(sum("brs"));
+        byId("allBrDone").textContent = `Done ${formatPercent(percent(sum("brDone"), sum("brs")))}`;
+        byId("allStoryCount").textContent = formatNumber(sum("stories"));
+        byId("allStoryDone").textContent = `Done ${formatPercent(percent(sum("storyDone"), sum("stories")))}`;
+        byId("allIssueCount").textContent = formatNumber(sum("brUnlinked") + sum("storyUnlinked"));
+        byId("allIssueNote").textContent = `BR ไม่ผูก Story ${formatNumber(sum("brUnlinked"))} · Story ไม่ผูก BR ${formatNumber(sum("storyUnlinked"))}`;
+        renderOverviewProjects(stats);
+      }
+
       function renderResults() {
         const analysis = state.analysis;
         if (!analysis) return;
@@ -2040,6 +2681,8 @@
         byId("totalStories").textContent = formatNumber(totalStories);
         byId("totalBRs").textContent = formatNumber(totalBrs);
         byId("unmappedStoryCount").textContent = formatNumber(analysis.storyUnlinked.length);
+        byId("unmappedStoryCount").closest(".kpi").classList.toggle("is-clear", analysis.storyUnlinked.length === 0);
+        byId("unmappedBrCount").closest(".kpi").classList.toggle("is-clear", analysis.brUnlinked.length === 0);
         byId("unmappedStoryPercent").textContent = `${formatPercent(percent(analysis.storyUnlinked.length, totalStories))} ของ User Story ทั้งหมด`;
         byId("unmappedBrCount").textContent = formatNumber(analysis.brUnlinked.length);
         byId("unmappedBrPercent").textContent = `${formatPercent(percent(analysis.brUnlinked.length, totalBrs))} ของ Business Requirement ทั้งหมด`;
@@ -2105,6 +2748,7 @@
         byId("brQualityFilter").value = "all";
         renderStoryQualityTable();
         renderBrQualityTable();
+        renderProjectBreakdowns(analysis);
       }
 
       function statusColor(status) {
@@ -2174,7 +2818,7 @@
           return;
         }
 
-        const colors = ["var(--green)", "var(--blue)", "var(--amber)", "var(--purple)", "var(--red)"];
+        const colors = ["var(--series)"];
         summary.items.forEach((item, index) => {
           const ratio = percent(item.count, total);
           const row = document.createElement("div");
@@ -2657,7 +3301,10 @@
       els.analyzeBtn.addEventListener("click", () => analyze());
       byId("projectFilter").addEventListener("change", (event) => {
         state.projectFilter = event.target.value;
-        try { sessionStorage.setItem("rr_project_filter", state.projectFilter); } catch {}
+        try {
+          sessionStorage.setItem("rr_project_filter", state.projectFilter);
+          if (state.projectFilter !== "all") sessionStorage.setItem("rr_last_project", state.projectFilter);
+        } catch {}
         analyze({ keepTab: true });
       });
       els.resetBtn.addEventListener("click", reset);
@@ -2673,6 +3320,29 @@
 
       byId("traceSearch").addEventListener("input", renderTraceability);
       byId("traceFilter").addEventListener("change", renderTraceability);
+      byId("sprintSeriesSelect").addEventListener("change", (event) => {
+        sprintMoveState.seriesKey = event.target.value;
+        sprintMoveState.focus = null;
+        renderSprintSeries();
+      });
+      byId("sprintJourneySearch").addEventListener("input", renderSprintJourneyTable);
+      byId("sprintJourneyFilter").addEventListener("change", renderSprintJourneyTable);
+      byId("sprintFocusChip").addEventListener("click", () => setSprintFocus(sprintMoveState.focus));
+      const sprintSvg = byId("sprintChartSvg");
+      sprintSvg.addEventListener("mousemove", showSprintTip);
+      sprintSvg.addEventListener("mouseleave", () => { byId("sprintChartTip").hidden = true; });
+      sprintSvg.addEventListener("focusin", showSprintTip);
+      sprintSvg.addEventListener("focusout", () => { byId("sprintChartTip").hidden = true; });
+      sprintSvg.addEventListener("click", (event) => {
+        const hit = event.target.closest?.(".hit");
+        if (hit) setSprintFocus(Number(hit.dataset.num));
+      });
+      sprintSvg.addEventListener("keydown", (event) => {
+        const hit = event.target.closest?.(".hit");
+        if (hit && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); setSprintFocus(Number(hit.dataset.num)); }
+      });
+      const sprintChartObserver = new ResizeObserver(() => drawSprintChart());
+      sprintChartObserver.observe(sprintSvg);
       /* ปุ่มเดียวสลับ ย่อ/ขยายทั้งหมด: ถ้ายังมีรายการที่ขยายอยู่ → ย่อทั้งหมด, ถ้าย่อหมดแล้ว → ขยายทั้งหมด */
       function setupToggleAll(buttonId, containerId, itemSelector, setAll) {
         const btn = byId(buttonId);
