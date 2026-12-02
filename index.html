@@ -135,7 +135,7 @@
             <h3>ลิงก์ผลการค้นหาจาก Jira</h3>
             <p class="jira-source-copy">วางลิงก์หน้า Issues ที่มีพารามิเตอร์ JQL ระบบจะอ่าน Story และ Business Requirement จากผลการค้นหา</p>
             <div class="jira-link-row">
-              <input type="url" id="jiraUrl" placeholder="https://jira.example.com/issues/?jql=..." aria-label="ลิงก์ Jira ที่มี JQL" aria-describedby="jiraHelp">
+              <input type="url" id="jiraUrl" placeholder="https://jira.rvconnex.com:8443/issues/?jql=..." aria-label="ลิงก์ Jira ที่มี JQL" aria-describedby="jiraHelp">
               <button class="btn primary" type="button" id="loadJiraBtn">
                 <span class="material-symbols-outlined">sync</span>
                 โหลดข้อมูลจาก Jira
@@ -1586,8 +1586,9 @@
           throw new Error("กรุณาวางลิงก์ Jira ที่ถูกต้อง");
         }
         if (!/^https?:$/.test(url.protocol)) throw new Error("ลิงก์ Jira ต้องขึ้นต้นด้วย http:// หรือ https://");
-        const jql = String(url.searchParams.get("jql") || "").trim();
-        if (!jql) throw new Error("ลิงก์ต้องเป็นหน้าค้นหา Jira ที่มีค่า JQL");
+        const filterId = String(url.searchParams.get("filter") || url.searchParams.get("requestId") || "").trim();
+        const jql = String(url.searchParams.get("jql") || "").trim() || (/^\d+$/.test(filterId) ? `filter = ${filterId}` : "");
+        if (!jql) throw new Error("ลิงก์ต้องเป็นหน้าค้นหา Jira ที่มีค่า JQL หรือ Filter ID");
 
         const lowerPath = url.pathname.toLowerCase();
         const markers = ["/issues", "/secure/issuenavigator.jspa", "/rest/api/"];
@@ -1649,6 +1650,7 @@
         const sprintId = findJiraCustomField(fieldCatalog, (name) => name === "sprint");
         const epicLinkId = findJiraCustomField(fieldCatalog, (name) => name === "epic link");
         const fields = [
+          "project",
           "issuetype",
           "summary",
           "assignee",
@@ -1736,7 +1738,9 @@
           { header: "Priority", read: (issue) => jiraFieldText(issue?.fields?.priority) },
           { header: "Status", read: (issue) => jiraFieldText(issue?.fields?.status) },
           { header: "Resolution", read: (issue) => jiraFieldText(issue?.fields?.resolution) },
-          { header: "Fix Version/s", read: (issue) => jiraFieldText(issue?.fields?.fixVersions) }
+          { header: "Fix Version/s", read: (issue) => jiraFieldText(issue?.fields?.fixVersions) },
+          { header: "Project key", read: (issue) => String(issue?.fields?.project?.key || "") },
+          { header: "Project name", read: (issue) => String(issue?.fields?.project?.name || "") }
         ];
         if (acceptanceCriteriaId) {
           columns.push({
