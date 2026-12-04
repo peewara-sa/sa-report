@@ -3,16 +3,20 @@ import { Download, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { qualityLabel, type QualityCode, type QualityResult } from "@/lib/analysis";
+import { qualityLabel, type IssueIndex, type QualityCode, type QualityResult } from "@/lib/analysis";
 import { dateStamp, downloadCsv } from "@/lib/csvExport";
 import type { Issue } from "@/lib/dataset";
 import { formatNumber } from "@/lib/format";
 import { statusColor } from "@/lib/status";
 import { JiraKey } from "./JiraKey";
+import { CrChips, EpicChip, crText, epicText } from "./IssueRefs";
 import { Panel, PanelHead } from "./Panel";
 
-export function QualityTable<T extends Issue>({ kind, quality, rules, onToast }: {
+export function QualityTable<T extends Issue>({ kind, quality, rules, onToast, index, showEpic, showCr }: {
   kind: "story" | "br";
+  index: IssueIndex;
+  showEpic: boolean;
+  showCr: boolean;
   quality: QualityResult<T>;
   rules: readonly { code: QualityCode; label: string }[];
   onToast: (msg: string) => void;
@@ -23,7 +27,7 @@ export function QualityTable<T extends Issue>({ kind, quality, rules, onToast }:
   const q = query.trim().toLocaleLowerCase("th");
   const rows = quality.items
     .filter((r) => filter === "all" || r.qualityIssues.includes(filter))
-    .filter((r) => !q || [r.id, r.summary, r.status, ...r.qualityIssues.map(qualityLabel)].join(" ").toLocaleLowerCase("th").includes(q))
+    .filter((r) => !q || [r.id, r.summary, r.status, ...r.qualityIssues.map(qualityLabel), showEpic ? epicText(index, r.epicLink) : "", showCr ? crText(index, r.changeRequests) : ""].join(" ").toLocaleLowerCase("th").includes(q))
     .sort((a, b) => b.qualityIssues.length - a.qualityIssues.length || a.id.localeCompare(b.id, "en"));
 
   const sub = quality.missingColumns.length
@@ -32,11 +36,14 @@ export function QualityTable<T extends Issue>({ kind, quality, rules, onToast }:
 
   function exportCsv() {
     if (!rows.length) return onToast(`ไม่มี ${unit} ที่ข้อมูลไม่ครบถ้วนตามตัวกรองสำหรับดาวน์โหลด`);
+    // คอลัมน์ Epic / Change Request ต่อท้าย เฉพาะเมื่อไฟล์มีข้อมูลนั้น
+    const extraHead = [...(showEpic ? ["Epic"] : []), ...(showCr ? ["Change Request"] : [])];
+    const extra = (r: T) => [...(showEpic ? [epicText(index, r.epicLink)] : []), ...(showCr ? [crText(index, r.changeRequests)] : [])];
     const data: unknown[][] = kind === "story"
-      ? [["User Story", "Summary", "Status", "Assignee", "Priority", "Story Points", "Acceptance Criteria", "Missing Fields"],
-        ...rows.map((s) => [s.displayId, s.summary, s.status, s.assignee, s.priority, s.storyPoints, s.acceptanceCriteria ? "มีข้อมูล" : "ไม่มีข้อมูล", s.qualityIssues.map(qualityLabel).join("; ")])]
-      : [["Business Requirement", "Summary", "Status", "Assignee", "Priority", "Missing Fields"],
-        ...rows.map((b) => [b.displayId, b.summary, b.status, b.assignee, b.priority, b.qualityIssues.map(qualityLabel).join("; ")])];
+      ? [["User Story", "Summary", "Status", "Assignee", "Priority", "Story Points", "Acceptance Criteria", "Missing Fields", ...extraHead],
+        ...rows.map((s) => [s.displayId, s.summary, s.status, s.assignee, s.priority, s.storyPoints, s.acceptanceCriteria ? "มีข้อมูล" : "ไม่มีข้อมูล", s.qualityIssues.map(qualityLabel).join("; "), ...extra(s)])]
+      : [["Business Requirement", "Summary", "Status", "Assignee", "Priority", "Missing Fields", ...extraHead],
+        ...rows.map((b) => [b.displayId, b.summary, b.status, b.assignee, b.priority, b.qualityIssues.map(qualityLabel).join("; "), ...extra(b)])];
     downloadCsv(`${kind === "story" ? "story" : "br"}-data-quality-${dateStamp()}.csv`, data);
     onToast(`ดาวน์โหลด ${unit} ที่ข้อมูลไม่ครบถ้วน ${formatNumber(rows.length)} รายการแล้ว`);
   }
@@ -51,7 +58,7 @@ export function QualityTable<T extends Issue>({ kind, quality, rules, onToast }:
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-56 flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle" />
-            <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ค้นหารหัส, Summary หรือสถานะ" aria-label={`ค้นหา ${unit} ที่ข้อมูลไม่ครบถ้วน`} className="pl-9" />
+            <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={showEpic || showCr ? "ค้นหารหัส, Summary, สถานะ, Epic หรือ CR" : "ค้นหารหัส, Summary หรือสถานะ"} aria-label={`ค้นหา ${unit} ที่ข้อมูลไม่ครบถ้วน`} className="pl-9" />
           </div>
           <Select value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
             <SelectTrigger className="w-56" aria-label="กรองข้อมูลที่ขาด"><SelectValue /></SelectTrigger>
@@ -68,20 +75,25 @@ export function QualityTable<T extends Issue>({ kind, quality, rules, onToast }:
           <table className="w-full border-collapse text-[13.5px]">
             <thead className="sticky top-0 z-[1] bg-surface">
               <tr className="border-b">
-                <th className={`${th} pl-5`}>{unit}</th><th className={th}>Summary</th><th className={th}>สถานะ</th><th className={`${th} pr-5`}>ข้อมูลที่ขาด</th>
+                <th className={`${th} pl-5`}>{unit}</th><th className={th}>Summary</th><th className={th}>สถานะ</th>
+                <th className={th}>ข้อมูลที่ขาด</th>
+                {showEpic && <th className={th}>Epic</th>}
+                {showCr && <th className={`${th} pr-5`}>Change Request</th>}
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id} className="border-b border-line-subtle hover:bg-hover/60">
                   <td className="py-2.5 pr-3 pl-5"><JiraKey id={r.displayId} /></td>
-                  <td className="max-w-[420px] truncate px-3" title={r.summary}>{r.summary || "—"}</td>
+                  <td className={`${showEpic || showCr ? "max-w-[260px]" : "max-w-[420px]"} truncate px-3`} title={r.summary}>{r.summary || "—"}</td>
                   <td className="px-3 whitespace-nowrap"><span className="mr-1.5 inline-block size-2 rounded-full" style={{ background: statusColor(r.status) }} />{r.status}</td>
-                  <td className="py-2 pr-5 pl-3">
+                  <td className={`min-w-[240px] py-2 pl-3 ${showEpic || showCr ? "pr-3" : "pr-5"}`}>
                     <div className="flex flex-wrap gap-1">
                       {r.qualityIssues.map((c) => <span key={c} className="rounded-full bg-[color-mix(in_srgb,var(--amber)_14%,transparent)] px-2 py-0.5 text-[11.5px] font-medium text-strong">{qualityLabel(c)}</span>)}
                     </div>
                   </td>
+                  {showEpic && <td className="max-w-[190px] px-3"><EpicChip index={index} epicKey={r.epicLink} /></td>}
+                  {showCr && <td className="pr-5 pl-3"><CrChips index={index} keys={r.changeRequests} /></td>}
                 </tr>
               ))}
             </tbody>

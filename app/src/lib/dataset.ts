@@ -115,7 +115,7 @@ export function classifyRows(ds: Dataset, role: IssueRole, projectFilter = "all"
       sprints: extractDimensionValues(d.sprint.map((i) => row[i]), "sprint"),
       fixVersions: extractDimensionValues(d.fixVersion.map((i) => row[i]), "fixVersion"),
       references: role === "story" ? extractReferences(d.requirement.map((i) => row[i])) : [],
-      changeRequests: role === "story" ? extractReferences(d.changeLink.map((i) => row[i])) : [],
+      changeRequests: extractReferences(d.changeLink.map((i) => row[i])),
       changedItems: role === "story" && d.changedItems >= 0 ? parseChangedItems(row[d.changedItems]) : [],
     });
   });

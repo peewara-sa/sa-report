@@ -133,6 +133,22 @@ function buildCrImpact(stories: Story[], ds: Dataset, rows: string[][]) {
   };
 }
 
+// ดัชนี Issue ทุกแถวในไฟล์ (ทุกโปรเจค ทุกประเภท) ใช้หาชื่อ Epic / Summary ของ Change Request จาก Key
+export interface IssueRef { key: string; displayId: string; type: string; summary: string; status: string; epicName: string }
+export type IssueIndex = Map<string, IssueRef>;
+function buildIssueIndex(ds: Dataset): IssueIndex {
+  const d = ds.detected;
+  const col = (row: string[], i: number) => (i >= 0 ? String(row[i] ?? "").trim() : "");
+  const index: IssueIndex = new Map();
+  ds.rows.forEach((row) => {
+    const displayId = col(row, d.key);
+    const key = normalizeKey(displayId);
+    if (!key) return;
+    index.set(key, { key, displayId, type: col(row, d.type), summary: col(row, d.summary), status: col(row, d.status), epicName: col(row, d.epicName) });
+  });
+  return index;
+}
+
 export function analyze(ds: Dataset, projectFilter: string) {
   const d = ds.detected;
   const rawStories = classifyRows(ds, "story", projectFilter);
@@ -183,6 +199,9 @@ export function analyze(ds: Dataset, projectFilter: string) {
     brQuality: buildQuality(brs, ds, BR_QUALITY_RULES),
     brStatusRecommendations: findBrStatusRecommendations(brs, stories),
     crImpact: buildCrImpact(stories, ds, rows),
+    issueIndex: buildIssueIndex(ds),
+    hasEpic: d.epicLink >= 0,
+    hasCr: d.changeLink.length > 0,
   };
 }
 export type Analysis = ReturnType<typeof analyze>;

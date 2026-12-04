@@ -11,6 +11,7 @@ import { SprintTab } from "@/features/sprint/SprintTab";
 import { OverviewTab } from "@/features/report/OverviewTab";
 import { BrTab } from "@/features/report/BrTab";
 import { StoryTab } from "@/features/report/StoryTab";
+import { TraceTab } from "@/features/trace/TraceTab";
 
 const TAB_KEY = "saReport.react.tab";
 
@@ -43,6 +44,7 @@ export default function App() {
   else if (tab === "overview") content = <OverviewTab key={viewKey} a={a} store={store} />;
   else if (tab === "br") content = <BrTab key={viewKey} a={a} onToast={showToast} />;
   else if (tab === "story") content = <StoryTab key={viewKey} a={a} onToast={showToast} />;
+  else if (tab === "trace") content = <TraceTab key={viewKey} a={a} />;
   else content = <SprintTab key={viewKey} store={store} />;
 
   return (

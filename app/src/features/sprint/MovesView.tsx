@@ -7,6 +7,10 @@ import type { Journey, SprintSeries } from "@/lib/sprint";
 import { cn } from "@/lib/utils";
 import { Legend, Panel, PanelHead } from "@/components/report/Panel";
 import { SprintFlowChart } from "./SprintFlowChart";
+import { CrChips, EpicChip, crText, epicText } from "@/components/report/IssueRefs";
+import type { IssueIndex } from "@/lib/analysis";
+
+export interface RefCols { index: IssueIndex; showEpic: boolean; showCr: boolean }
 
 export type JourneyFilter = "moved" | "multi" | "open" | "all";
 
@@ -15,9 +19,10 @@ interface Props {
   query: string; setQuery: (v: string) => void;
   filter: JourneyFilter; setFilter: (v: JourneyFilter) => void;
   focus: number | null; setFocus: (v: number | null) => void;
+  refs: RefCols;
 }
 
-export function MovesView({ series, query, setQuery, filter, setFilter, focus, setFocus }: Props) {
+export function MovesView({ series, query, setQuery, filter, setFilter, focus, setFocus, refs }: Props) {
   const moved = series.journeys.filter((j) => j.nums.length > 1);
   const multi = moved.filter((j) => j.nums.length >= 3);
   const movedOpen = moved.filter((j) => !j.done);
@@ -41,7 +46,8 @@ export function MovesView({ series, query, setQuery, filter, setFilter, focus, s
   if (filter === "open") rows = rows.filter((j) => j.nums.length > 1 && !j.done);
   if (focus !== null) rows = rows.filter((j) => j.nums.includes(focus));
   const q = query.trim().toLowerCase();
-  if (q) rows = rows.filter((j) => [j.story.displayId, j.story.summary, j.story.assignee, j.story.status].join(" ").toLowerCase().includes(q));
+  if (q) rows = rows.filter((j) => [j.story.displayId, j.story.summary, j.story.assignee, j.story.status,
+    refs.showEpic ? epicText(refs.index, j.story.epicLink) : "", refs.showCr ? crText(refs.index, j.story.changeRequests) : ""].join(" ").toLowerCase().includes(q));
   rows.sort((p, r) => r.nums.length - p.nums.length || p.nums[0] - r.nums[0] || p.story.displayId.localeCompare(r.story.displayId, "en", { numeric: true }));
 
   return (
@@ -84,7 +90,7 @@ export function MovesView({ series, query, setQuery, filter, setFilter, focus, s
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative min-w-56 flex-1">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle" />
-              <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ค้นหา Key, Summary หรือ Assignee" aria-label="ค้นหาในเส้นทาง Sprint" className="pl-9" />
+              <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={refs.showEpic || refs.showCr ? "ค้นหา Key, Summary, Assignee, Epic หรือ CR" : "ค้นหา Key, Summary หรือ Assignee"} aria-label="ค้นหาในเส้นทาง Sprint" className="pl-9" />
             </div>
             <Select value={filter} onValueChange={(v) => setFilter(v as JourneyFilter)}>
               <SelectTrigger className="w-60" aria-label="กรองเส้นทาง Sprint"><SelectValue /></SelectTrigger>
@@ -103,13 +109,13 @@ export function MovesView({ series, query, setQuery, filter, setFilter, focus, s
             )}
           </div>
         </div>
-        <JourneyTable rows={rows} allNums={allNums} />
+        <JourneyTable rows={rows} allNums={allNums} refs={refs} />
       </Panel>
     </div>
   );
 }
 
-function JourneyTable({ rows, allNums }: { rows: Journey[]; allNums: number[] }) {
+function JourneyTable({ rows, allNums, refs }: { rows: Journey[]; allNums: number[]; refs: RefCols }) {
   if (!rows.length) return <div className="border-t px-6 py-10 text-center text-[13px] text-muted-foreground">ไม่พบ User Story ตามตัวกรอง</div>;
   const th = "px-3 py-2.5 text-left text-[12px] font-semibold text-muted-foreground whitespace-nowrap";
   return (
@@ -119,6 +125,8 @@ function JourneyTable({ rows, allNums }: { rows: Journey[]; allNums: number[] })
           <tr className="border-b">
             <th className={cn(th, "pl-5")}>User Story</th>
             <th className={th}>Summary</th>
+            {refs.showEpic && <th className={th}>Epic</th>}
+            {refs.showCr && <th className={th}>Change Request</th>}
             <th className={th}>เส้นทาง Sprint</th>
             <th className={th}>เริ่ม</th>
             <th className={th}>Done ที่</th>
@@ -131,7 +139,9 @@ function JourneyTable({ rows, allNums }: { rows: Journey[]; allNums: number[] })
           {rows.map((j) => (
             <tr key={j.story.id} className="border-b border-line-subtle transition-colors hover:bg-hover/60">
               <td className="py-2.5 pr-3 pl-5 font-semibold whitespace-nowrap text-strong">{j.story.displayId}</td>
-              <td className="max-w-[320px] truncate px-3" title={j.story.summary}>{j.story.summary || "-"}</td>
+              <td className={cn("truncate px-3", refs.showEpic || refs.showCr ? "max-w-[220px]" : "max-w-[320px]")} title={j.story.summary}>{j.story.summary || "-"}</td>
+              {refs.showEpic && <td className="max-w-[170px] px-3"><EpicChip index={refs.index} epicKey={j.story.epicLink} /></td>}
+              {refs.showCr && <td className="px-3"><CrChips index={refs.index} keys={j.story.changeRequests} /></td>}
               <td className="w-[22%] min-w-[180px] px-3"><SprintPath allNums={allNums} nums={j.nums} done={j.done} /></td>
               <td className="px-3 whitespace-nowrap">Sprint {j.nums[0]}</td>
               <td className={cn("px-3 whitespace-nowrap", j.done ? "font-semibold text-[var(--c-status-done)]" : "text-subtle")}>

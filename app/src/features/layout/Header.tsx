@@ -1,4 +1,6 @@
-import { Clock, Download, FileText, FolderOpen, Printer, RotateCcw } from "lucide-react";
+import { useState } from "react";
+import { Clock, Columns3, Download, FileText, FolderOpen, Printer, RotateCcw } from "lucide-react";
+import { ColumnSettingsDialog } from "@/features/columns/ColumnSettingsDialog";
 import { exportSummary } from "@/lib/summaryExport";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -12,6 +14,8 @@ export function Header({ store, tab, onToast }: { store: ReportStore; tab: TabKe
   const projectLabel = projects.length > 1 ? (projectFilter === "all" ? "ทุกโปรเจค" : projects.find((p) => p.id === projectFilter)?.name || projectFilter) : null;
   const meta = NAV.find((n) => n.key === tab)!;
   const Icon = meta.icon;
+  const [colsOpen, setColsOpen] = useState(false);
+  const customCols = Object.keys(store.overrides).length > 0;
   return (
     <header className="sticky top-0 z-20 flex min-h-16 flex-wrap items-center gap-3 border-b bg-background/90 px-5 py-3 backdrop-blur md:px-7">
       <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -50,6 +54,12 @@ export function Header({ store, tab, onToast }: { store: ReportStore; tab: TabKe
               <Download />
             </Button>
           )}
+          <Button variant="outline" size="icon" onClick={() => setColsOpen(true)} className="relative"
+            title={customCols ? "ตั้งค่าคอลัมน์ (มีการแก้ไขจากค่าอัตโนมัติ)" : "ตั้งค่าคอลัมน์"} aria-label="ตั้งค่าคอลัมน์">
+            <Columns3 />
+            {customCols && <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-primary ring-2 ring-background" aria-hidden />}
+          </Button>
+          <ColumnSettingsDialog store={store} open={colsOpen} onOpenChange={setColsOpen} onToast={onToast} />
           <Button variant="outline" size="icon" onClick={() => window.print()} title="พิมพ์ / บันทึก PDF" aria-label="พิมพ์ / บันทึก PDF">
             <Printer />
           </Button>

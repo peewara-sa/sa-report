@@ -40,7 +40,7 @@ export function StoryTab({ a, onToast }: { a: Analysis; onToast: (m: string) => 
       </div>
       <CrImpact impact={a.crImpact} totalStories={total} />
       <StoryTimeline timeline={a.storyTimeline} />
-      <QualityTable kind="story" quality={a.storyQuality} rules={STORY_QUALITY_RULES} onToast={onToast} />
+      <QualityTable kind="story" quality={a.storyQuality} rules={STORY_QUALITY_RULES} onToast={onToast} index={a.issueIndex} showEpic={a.hasEpic} showCr={a.hasCr} />
     </div>
   );
 }

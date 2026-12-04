@@ -13,7 +13,10 @@ type View = "moves" | "overdue";
 const VIEW_KEY = "saReport.react.sprintView";
 
 export function SprintTab({ store }: { store: ReportStore }) {
-  const { stories, projects, dataset } = store;
+  const { stories, projects, dataset, analysis } = store;
+  const refs = useMemo(() => ({
+    index: analysis?.issueIndex ?? new Map(), showEpic: !!analysis?.hasEpic, showCr: !!analysis?.hasCr,
+  }), [analysis]);
   const data = useMemo(() => buildSprintMoves(stories, projects), [stories, projects]);
   const [seriesKey, setSeriesKey] = useState<string | null>(null);
   const series = data.series.find((s) => s.key === seriesKey) || data.series[0] || null;
@@ -81,6 +84,7 @@ export function SprintTab({ store }: { store: ReportStore }) {
           query={query} setQuery={setQuery}
           filter={filter} setFilter={setFilter}
           focus={focus} setFocus={setFocus}
+          refs={refs}
         />
       </TabsContent>
       <TabsContent value="overdue" className="outline-none">

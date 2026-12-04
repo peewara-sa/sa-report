@@ -1,7 +1,9 @@
 # SA Report (React)
 
-เวอร์ชัน React ของ Mapping Checker · ตอนนี้มีแท็บ **ภาพรวม, Business Requirement, User Story, Sprint Spillover** (phase 3)
-แท็บ Traceability ยังใช้ `../index.html` เวอร์ชันเดิมไปก่อน
+เวอร์ชัน React ของ Mapping Checker · ครบทุกแท็บแล้ว: **ภาพรวม, Business Requirement, User Story, Sprint Spillover, Traceability** (phase 4)
+
+- ปุ่ม **ตั้งค่าคอลัมน์** (ไอคอนคอลัมน์ที่แถบบน) ใช้เปลี่ยนคอลัมน์ที่ระบบเลือกอัตโนมัติ รวมถึง Epic Link, Epic Name, Change Request (Issue link: Change), Changed Item(s) · มีจุดสีฟ้าที่ปุ่มเมื่อมีการแก้จากค่าอัตโนมัติ
+- คอลัมน์ **Epic / Change Request** แสดงในตาราง "ข้อมูลไม่ครบถ้วน" (BR, User Story), ตาราง "ประวัติ Sprint ของ Story" และการ์ดใน Traceability (มีเฉพาะเมื่อไฟล์มีคอลัมน์นั้น) · ชื่อ Epic ดึงจากแถว Epic ในไฟล์ ถ้าไม่มีแถว Epic จะแสดงเป็น Key
 
 ## เปิดใช้งานแบบไม่ต้องลงอะไร
 ดับเบิลคลิก `dist/index.html` ได้เลย (เป็นไฟล์เดียว ใช้ออฟไลน์ได้ ยกเว้นฟอนต์)
@@ -20,9 +22,9 @@ npm run build    # สร้าง dist/index.html ใหม่
 | `src/lib/` | logic ล้วน ๆ ที่ยกมาจากเวอร์ชันเดิม: อ่าน CSV, หาคอลัมน์, คำนวณ Sprint, วันที่ |
 | `src/components/report/` | การ์ดและกราฟของรายงาน (donut, แท่ง, timeline, CR, ตาราง) |
 | `src/components/ui/` | shadcn/ui components (Button, Dialog, Popover, Calendar, Select, Tabs) |
-| `src/features/` | หน้าจอแต่ละส่วน: layout, upload, sprint |
+| `src/features/` | หน้าจอแต่ละส่วน: layout, upload, report, sprint, trace, columns |
 | `src/index.css` | สีทั้งหมด (light/dark + CHART COLORS ชุดเดียวกับเวอร์ชันเดิม) |
 
 ## ข้อมูลที่เก็บในเบราว์เซอร์
 - วันที่ Sprint: `localStorage` key `saReport.sprintDates.v1` (รูปแบบเดียวกับเวอร์ชันเดิม)
-- ไฟล์ CSV ล่าสุด: `sessionStorage` (ปิดแท็บแล้วหาย)
+- ไฟล์ CSV ล่าสุด และคอลัมน์ที่ตั้งเอง: `sessionStorage` (ปิดแท็บแล้วหาย · โหลดไฟล์ใหม่จะกลับไปใช้ค่าอัตโนมัติ)

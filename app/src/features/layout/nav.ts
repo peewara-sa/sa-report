@@ -6,5 +6,5 @@ export const NAV: { key: TabKey; label: string; icon: LucideIcon; ready: boolean
   { key: "br", label: "Business Requirement", icon: ClipboardList, ready: true },
   { key: "story", label: "User Story", icon: BookOpen, ready: true },
   { key: "sprint", label: "Sprint Spillover", icon: ListEnd, ready: true },
-  { key: "trace", label: "Traceability", icon: Network, ready: false },
+  { key: "trace", label: "Traceability", icon: Network, ready: true },
 ];

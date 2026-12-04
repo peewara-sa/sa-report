@@ -24,6 +24,7 @@ export interface DetectedColumns {
   epicLink: number; projectKey: number; projectName: number;
   sprint: number[]; fixVersion: number[]; requirement: number[]; allRequirement: number[]; changeLink: number[];
   changedItems: number;
+  epicName: number;
 }
 
 export function detectColumns(headers: string[]): DetectedColumns {
@@ -51,6 +52,7 @@ export function detectColumns(headers: string[]): DetectedColumns {
     allRequirement: requirement,
     changeLink: findColumns(headers, (h) => /issue link \(change( request)?\)$/.test(h) || h === "change request"),
     changedItems: findColumn(headers, ["custom field (changed item(s))", (h) => h.includes("changed item")]),
+    epicName: findColumn(headers, ["custom field (epic name)", "epic name", (h) => h.endsWith("epic name")]),
   };
 }
 
@@ -71,4 +73,25 @@ export function missingColumns(d: DetectedColumns) {
   if (d.resolved < 0) missing.push("Resolved");
   if (!d.sprint.length) missing.push("Sprint");
   return missing;
+}
+
+// หัวคอลัมน์ซ้ำ (เช่น Sprint หลายคอลัมน์) ใส่เลขกำกับ "(1)", "(2)" — เหมือน headerLabels() เดิม
+export function headerLabels(headers: string[]) {
+  const totals = new Map<string, number>();
+  const seen = new Map<string, number>();
+  headers.forEach((h) => { const k = normalizeHeader(h); totals.set(k, (totals.get(k) || 0) + 1); });
+  return headers.map((h) => {
+    const k = normalizeHeader(h);
+    const next = (seen.get(k) || 0) + 1;
+    seen.set(k, next);
+    return (totals.get(k) || 0) > 1 ? `${h} (${next})` : h;
+  });
+}
+
+// คอลัมน์ที่เป็นตัวเลือกของ Change Request: ที่ตรวจเจอ + Issue link อื่น ๆ ที่มีคำว่า change
+export function changeLinkCandidates(headers: string[], detected: number[]) {
+  const extra = headers.map((h, i) => ({ h: normalizeHeader(h), i }))
+    .filter(({ h }) => h.includes("change") && (h.includes("link") || h.includes("request")) && !h.startsWith("custom field (change request "))
+    .map(({ i }) => i);
+  return [...new Set([...detected, ...extra])].sort((a, b) => a - b);
 }
