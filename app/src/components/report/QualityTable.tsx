@@ -3,7 +3,8 @@ import { Download, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { qualityLabel, type IssueIndex, type QualityCode, type QualityResult } from "@/lib/analysis";
+import { qualityLabel, type IssueIndex, type PrioritySuggestion, type QualityCode, type QualityResult } from "@/lib/analysis";
+import { Lightbulb } from "lucide-react";
 import { dateStamp, downloadCsv } from "@/lib/csvExport";
 import type { Issue } from "@/lib/dataset";
 import { formatNumber } from "@/lib/format";
@@ -11,6 +12,9 @@ import { statusColor } from "@/lib/status";
 import { JiraKey } from "./JiraKey";
 import { CrChips, EpicChip, crText, epicText } from "./IssueRefs";
 import { Panel, PanelHead } from "./Panel";
+
+const suggestionOf = (r: Issue) => (r as Issue & { suggestedPriority?: PrioritySuggestion }).suggestedPriority;
+const PRIORITY_TONE: Record<string, string> = { High: "var(--red)", Medium: "var(--amber)", Low: "var(--blue)" };
 
 export function QualityTable<T extends Issue>({ kind, quality, rules, onToast, index, showEpic, showCr }: {
   kind: "story" | "br";
@@ -24,6 +28,7 @@ export function QualityTable<T extends Issue>({ kind, quality, rules, onToast, i
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | QualityCode>("all");
   const unit = kind === "story" ? "User Story" : "Business Requirement";
+  const showSuggest = kind === "story" && quality.items.some((r) => suggestionOf(r));
   const q = query.trim().toLocaleLowerCase("th");
   const rows = quality.items
     .filter((r) => filter === "all" || r.qualityIssues.includes(filter))
@@ -33,12 +38,16 @@ export function QualityTable<T extends Issue>({ kind, quality, rules, onToast, i
   const sub = quality.missingColumns.length
     ? `ไม่พบคอลัมน์ ${quality.missingColumns.join(", ")} จึงถือว่า ${unit} ทุกเรื่องขาดข้อมูลดังกล่าว`
     : kind === "story" ? "ต้องมี Priority, Assignee, Story Points และ Acceptance Criteria" : "ต้องมี Priority และ Assignee";
+  const suggestNote = "Priority ที่แนะนำ ตั้งต้นจาก Priority ของ BR ที่ผูกอยู่ แล้วปรับตามขนาดงาน (Story Points / Original Estimate) · เป็นเพียงคำแนะนำ ชี้ที่ป้ายเพื่อดูเหตุผล";
 
   function exportCsv() {
     if (!rows.length) return onToast(`ไม่มี ${unit} ที่ข้อมูลไม่ครบถ้วนตามตัวกรองสำหรับดาวน์โหลด`);
     // คอลัมน์ Epic / Change Request ต่อท้าย เฉพาะเมื่อไฟล์มีข้อมูลนั้น
-    const extraHead = [...(showEpic ? ["Epic"] : []), ...(showCr ? ["Change Request"] : [])];
-    const extra = (r: T) => [...(showEpic ? [epicText(index, r.epicLink)] : []), ...(showCr ? [crText(index, r.changeRequests)] : [])];
+    const extraHead = [...(showSuggest ? ["Suggested Priority", "Suggestion Reason"] : []), ...(showEpic ? ["Epic"] : []), ...(showCr ? ["Change Request"] : [])];
+    const extra = (r: T) => [
+      ...(showSuggest ? [suggestionOf(r)?.level || "", suggestionOf(r)?.reasons.join("; ") || ""] : []),
+      ...(showEpic ? [epicText(index, r.epicLink)] : []), ...(showCr ? [crText(index, r.changeRequests)] : []),
+    ];
     const data: unknown[][] = kind === "story"
       ? [["User Story", "Summary", "Status", "Assignee", "Priority", "Story Points", "Acceptance Criteria", "Missing Fields", ...extraHead],
         ...rows.map((s) => [s.displayId, s.summary, s.status, s.assignee, s.priority, s.storyPoints, s.acceptanceCriteria ? "มีข้อมูล" : "ไม่มีข้อมูล", s.qualityIssues.map(qualityLabel).join("; "), ...extra(s)])]
@@ -52,7 +61,7 @@ export function QualityTable<T extends Issue>({ kind, quality, rules, onToast, i
   return (
     <Panel className="p-0 md:p-0">
       <div className="flex flex-col gap-3 p-5 md:p-6">
-        <PanelHead title={`${unit} ที่ข้อมูลไม่ครบถ้วน`} sub={sub}>
+        <PanelHead title={`${unit} ที่ข้อมูลไม่ครบถ้วน`} sub={showSuggest ? <>{sub}<span className="mt-0.5 flex items-center gap-1 text-subtle"><Lightbulb className="size-3.5 shrink-0" />{suggestNote}</span></> : sub}>
           <span className="rounded-md border px-2 py-0.5 text-[12px] text-muted-foreground tabular">{formatNumber(quality.items.length)} รายการ</span>
         </PanelHead>
         <div className="flex flex-wrap items-center gap-2">
@@ -77,6 +86,7 @@ export function QualityTable<T extends Issue>({ kind, quality, rules, onToast, i
               <tr className="border-b">
                 <th className={`${th} pl-5`}>{unit}</th><th className={th}>Summary</th><th className={th}>สถานะ</th>
                 <th className={th}>ข้อมูลที่ขาด</th>
+                {showSuggest && <th className={`${th} ${showEpic || showCr ? "" : "pr-5"}`}>Priority ที่แนะนำ</th>}
                 {showEpic && <th className={th}>Epic</th>}
                 {showCr && <th className={`${th} pr-5`}>Change Request</th>}
               </tr>
@@ -85,13 +95,18 @@ export function QualityTable<T extends Issue>({ kind, quality, rules, onToast, i
               {rows.map((r) => (
                 <tr key={r.id} className="border-b border-line-subtle hover:bg-hover/60">
                   <td className="py-2.5 pr-3 pl-5"><JiraKey id={r.displayId} /></td>
-                  <td className={`${showEpic || showCr ? "max-w-[260px]" : "max-w-[420px]"} truncate px-3`} title={r.summary}>{r.summary || "—"}</td>
+                  <td className={`${showEpic || showCr ? "max-w-[260px]" : showSuggest ? "max-w-[330px]" : "max-w-[420px]"} truncate px-3`} title={r.summary}>{r.summary || "—"}</td>
                   <td className="px-3 whitespace-nowrap"><span className="mr-1.5 inline-block size-2 rounded-full" style={{ background: statusColor(r.status) }} />{r.status}</td>
-                  <td className={`min-w-[240px] py-2 pl-3 ${showEpic || showCr ? "pr-3" : "pr-5"}`}>
+                  <td className={`min-w-[240px] py-2 pl-3 ${showEpic || showCr || showSuggest ? "pr-3" : "pr-5"}`}>
                     <div className="flex flex-wrap gap-1">
                       {r.qualityIssues.map((c) => <span key={c} className="rounded-full bg-[color-mix(in_srgb,var(--amber)_14%,transparent)] px-2 py-0.5 text-[11.5px] font-medium text-strong">{qualityLabel(c)}</span>)}
                     </div>
                   </td>
+                  {showSuggest && (
+                    <td className={`px-3 ${showEpic || showCr ? "" : "pr-5"}`}>
+                      {suggestionOf(r) ? <SuggestChip s={suggestionOf(r)!} /> : <span className="text-subtle">—</span>}
+                    </td>
+                  )}
                   {showEpic && <td className="max-w-[190px] px-3"><EpicChip index={index} epicKey={r.epicLink} /></td>}
                   {showCr && <td className="pr-5 pl-3"><CrChips index={index} keys={r.changeRequests} /></td>}
                 </tr>
@@ -103,5 +118,16 @@ export function QualityTable<T extends Issue>({ kind, quality, rules, onToast, i
         <div className="border-t px-6 py-10 text-center text-[13px] text-muted-foreground">ไม่พบ {unit} ที่ข้อมูลไม่ครบถ้วนตามตัวกรอง</div>
       )}
     </Panel>
+  );
+}
+
+function SuggestChip({ s }: { s: PrioritySuggestion }) {
+  const tip = `Priority ที่แนะนำ: ${s.level} (เป็นเพียงคำแนะนำ)\n• ${s.reasons.join("\n• ")}`;
+  return (
+    <span title={tip} aria-label={tip}
+      className="inline-flex cursor-help items-center gap-1.5 rounded-full border border-dashed px-2 py-0.5 text-[12px] font-medium whitespace-nowrap text-strong">
+      <i className="size-2 rounded-full" style={{ background: PRIORITY_TONE[s.level] }} />
+      แนะนำ {s.level}
+    </span>
   );
 }

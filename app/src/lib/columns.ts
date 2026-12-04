@@ -25,6 +25,7 @@ export interface DetectedColumns {
   sprint: number[]; fixVersion: number[]; requirement: number[]; allRequirement: number[]; changeLink: number[];
   changedItems: number;
   epicName: number;
+  originalEstimate: number;
 }
 
 export function detectColumns(headers: string[]): DetectedColumns {
@@ -53,6 +54,8 @@ export function detectColumns(headers: string[]): DetectedColumns {
     changeLink: findColumns(headers, (h) => /issue link \(change( request)?\)$/.test(h) || h === "change request"),
     changedItems: findColumn(headers, ["custom field (changed item(s))", (h) => h.includes("changed item")]),
     epicName: findColumn(headers, ["custom field (epic name)", "epic name", (h) => h.endsWith("epic name")]),
+    // Original Estimate ของ Story เอง ถ้าไม่มีใช้ Σ (รวม Sub-task) · หน่วยวินาทีตาม Jira export
+    originalEstimate: findColumn(headers, ["original estimate", "σ original estimate", (h) => h.endsWith("original estimate")]),
   };
 }
 

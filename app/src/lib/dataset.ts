@@ -22,6 +22,7 @@ export interface Issue {
   priority: string;
   acceptanceCriteria: string;
   storyPoints: string;
+  originalEstimate: string;
   resolution: string;
   epicLink: string;
   sprints: string[];
@@ -110,6 +111,7 @@ export function classifyRows(ds: Dataset, role: IssueRole, projectFilter = "all"
       priority: col(row, d.priority),
       acceptanceCriteria: col(row, d.acceptanceCriteria),
       storyPoints: col(row, d.storyPoints),
+      originalEstimate: col(row, d.originalEstimate),
       resolution: col(row, d.resolution),
       epicLink: col(row, d.epicLink),
       sprints: extractDimensionValues(d.sprint.map((i) => row[i]), "sprint"),

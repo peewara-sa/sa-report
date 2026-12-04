@@ -33,6 +33,7 @@ const SECTIONS: { title: string; sub?: string; fields: { key: SingleKey; label: 
       { key: "priority", label: "Priority" },
       { key: "acceptanceCriteria", label: "Acceptance Criteria" },
       { key: "storyPoints", label: "Story Points" },
+      { key: "originalEstimate", label: "Original Estimate" },
       { key: "resolution", label: "Resolution" },
     ],
   },

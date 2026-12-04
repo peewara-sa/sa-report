@@ -5,7 +5,59 @@ import { parseJiraDate } from "./dates";
 import { isStrictDoneStatus, statusGroupKey, STATUS_GROUPS } from "./status";
 
 export type Category = "mapped" | "unmapped" | "missing" | "partial";
-export interface Story extends Issue { valid: string[]; invalid: string[]; category: Category; reason: string }
+export interface PrioritySuggestion { level: string; reasons: string[] }
+export interface Story extends Issue { valid: string[]; invalid: string[]; category: Category; reason: string; suggestedPriority?: PrioritySuggestion }
+
+/* ===== แนะนำ Priority ให้ User Story ที่ยังไม่ได้ใส่ =====
+   1) ตั้งต้นจาก Priority สูงสุดของ BR ที่ Story ผูกอยู่ (ไม่มี BR / BR ไม่มี Priority → Medium)
+   2) งานใหญ่ (Story Points ≥ 13 · ถ้าไม่มี Story Points ใช้ Original Estimate ≥ 5 วันทำงาน) → ขยับขึ้น 1 ระดับ เพราะใช้เวลานาน ควรเริ่มก่อน
+   3) งานเล็ก (Story Points ≤ 2 · หรือ Original Estimate ≤ 1 วันทำงาน) และไม่มี Priority จาก BR → ขยับลง 1 ระดับ
+   ระดับสูงสุดที่แนะนำคือ High และต่ำสุดคือ Low */
+const PRIORITY_LADDER = ["Low", "Medium", "High"] as const;
+export const PRIORITY_RULE = {
+  largePoints: 13, smallPoints: 2,
+  largeEstimateDays: 5, smallEstimateDays: 1, hoursPerDay: 8,
+};
+function priorityRank(value: string) {
+  const v = normalizeHeader(value);
+  if (!v || isMissingValue(v)) return -1;
+  if (/highest|blocker|critical|urgent|high|major/.test(v)) return 2;
+  if (/medium|normal/.test(v)) return 1;
+  if (/lowest|trivial|low|minor/.test(v)) return 0;
+  return -1;
+}
+function suggestPriority(s: Issue & { valid: string[] }, brById: Map<string, Issue>): PrioritySuggestion {
+  const reasons: string[] = [];
+  const brRanks = s.valid.map((id) => ({ id: brById.get(id)?.displayId || id, p: brById.get(id)?.priority || "", r: priorityRank(brById.get(id)?.priority || "") }))
+    .filter((b) => b.r >= 0).sort((a, b) => b.r - a.r);
+  let rank: number;
+  if (brRanks.length) {
+    rank = brRanks[0].r;
+    reasons.push(`BR ${brRanks[0].id} มี Priority ${brRanks[0].p}`);
+  } else {
+    rank = 1;
+    reasons.push(s.valid.length ? "BR ที่ผูกอยู่ยังไม่มี Priority จึงตั้งต้นที่ Medium" : "ไม่ได้ผูกกับ BR จึงตั้งต้นที่ Medium");
+  }
+  const sp = Number(String(s.storyPoints).replace(/,/g, ""));
+  const estSec = Number(String(s.originalEstimate).replace(/,/g, ""));
+  const estDays = Number.isFinite(estSec) && estSec > 0 ? estSec / 3600 / PRIORITY_RULE.hoursPerDay : 0;
+  const dayFmt = (d: number) => `${Math.round(d * 10) / 10} วันทำงาน`;
+  // ใช้ Story Points ก่อน · ไม่มี Story Points ค่อยดู Original Estimate
+  const hasSp = Number.isFinite(sp) && sp > 0;
+  const large = hasSp ? sp >= PRIORITY_RULE.largePoints : estDays >= PRIORITY_RULE.largeEstimateDays;
+  const small = !large && (hasSp ? sp <= PRIORITY_RULE.smallPoints : estDays > 0 && estDays <= PRIORITY_RULE.smallEstimateDays);
+  const sizeText = [sp > 0 ? `${sp} Story Point` : "", estDays ? `ประมาณ ${dayFmt(estDays)}` : ""].filter(Boolean).join(" · ");
+  if (large) {
+    if (rank < 2) { rank += 1; reasons.push(`งานใหญ่ (${sizeText}) ใช้เวลานาน ควรเริ่มก่อน จึงขยับขึ้น 1 ระดับ`); }
+    else reasons.push(`งานใหญ่ (${sizeText})`);
+  } else if (small && !brRanks.length) {
+    rank = Math.max(0, rank - 1);
+    reasons.push(`งานเล็ก (${sizeText}) จึงขยับลง 1 ระดับ`);
+  } else if (sizeText) {
+    reasons.push(`ขนาดงาน ${sizeText}`);
+  }
+  return { level: PRIORITY_LADDER[rank], reasons };
+}
 
 export const STORY_QUALITY_RULES = [
   { code: "priority", label: "ขาด Priority", tableLabel: "Priority" },
@@ -166,6 +218,8 @@ export function analyze(ds: Dataset, projectFilter: string) {
     else { category = "missing"; reason = "หมายเลข BR ที่อ้างอิงไม่อยู่ในไฟล์ Business Requirement"; }
     return { ...s, valid, invalid, category, reason };
   });
+  const brById = new Map(brs.map((b) => [b.id, b]));
+  stories.forEach((s) => { if (isMissingValue(s.priority)) s.suggestedPriority = suggestPriority(s, brById); });
 
   const storyUnlinked = stories.filter((s) => s.valid.length === 0);
   const linked = new Set(stories.flatMap((s) => s.valid));

@@ -51,10 +51,18 @@ export function UploadCard({ store }: { store: ReportStore }) {
         <span className="text-[13px] text-muted-foreground">ลากไฟล์มาวาง หรือคลิกเพื่อเลือก</span>
         <span className="rounded border px-2 text-[11.5px] text-subtle">CSV / TSV</span>
       </label>
-      <p className="mt-4 rounded-md bg-surface px-3 py-2.5 text-[12.5px] text-muted-foreground">
-        <strong className="mr-1.5 text-strong">ใช้ Filter นี้ ใน Jira</strong>
-        <code className="font-mono text-[12px] break-words">project = "กรอกรหัสโครงการ" AND issuetype in ("Business Requirement", Story) ORDER BY key ASC, created DESC</code>
-      </p>
+      <div className="mt-4 rounded-md bg-surface px-4 py-3 text-[13px] text-muted-foreground">
+        <strong className="text-strong">วิธีดึงข้อมูลจาก Jira เพื่อใช้กับ Report นี้</strong>
+        <ol className="mt-1.5 flex list-decimal flex-col gap-1 pl-5 marker:text-subtle">
+          <li>กรองเฉพาะโครงการที่ต้องการใช้งาน</li>
+          <li>เลือก Issue Type: <span className="text-strong">User Story, Business Requirement, Epic, Change Request</span></li>
+          <li>Export เป็น <span className="text-strong">CSV (All fields)</span></li>
+        </ol>
+        <p className="mt-2 text-[12px] text-subtle">
+          ตัวอย่าง JQL{" "}
+          <code className="font-mono text-[11.5px] break-words text-muted-foreground">project = "รหัสโครงการ" AND issuetype in (Story, "Business Requirement", Epic, "Change Request") ORDER BY key ASC</code>
+        </p>
+      </div>
       {msg && (
         <p role="status" className={cn("mt-3 rounded-md px-3 py-2 text-[13px]", msg.tone === "error" ? "bg-[color-mix(in_srgb,var(--red)_10%,transparent)] text-[var(--red-text)]" : "bg-[color-mix(in_srgb,var(--amber)_14%,transparent)] text-strong")}>
           {msg.text}

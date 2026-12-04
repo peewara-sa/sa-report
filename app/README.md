@@ -1,6 +1,6 @@
 # SA Report (React)
 
-เวอร์ชัน React ของ Mapping Checker · ครบทุกแท็บแล้ว: **ภาพรวม, Business Requirement, User Story, Sprint Spillover, Traceability** (phase 4)
+เวอร์ชัน React ของ Requirement Report · ครบทุกแท็บแล้ว: **ภาพรวม, Business Requirement, User Story, Sprint Spillover, Traceability** (phase 4)
 
 - ปุ่ม **ตั้งค่าคอลัมน์** (ไอคอนคอลัมน์ที่แถบบน) ใช้เปลี่ยนคอลัมน์ที่ระบบเลือกอัตโนมัติ รวมถึง Epic Link, Epic Name, Change Request (Issue link: Change), Changed Item(s) · มีจุดสีฟ้าที่ปุ่มเมื่อมีการแก้จากค่าอัตโนมัติ
 - คอลัมน์ **Epic / Change Request** แสดงในตาราง "ข้อมูลไม่ครบถ้วน" (BR, User Story), ตาราง "ประวัติ Sprint ของ Story" และการ์ดใน Traceability (มีเฉพาะเมื่อไฟล์มีคอลัมน์นั้น)

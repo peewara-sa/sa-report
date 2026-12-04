@@ -21,7 +21,7 @@ export function Sidebar({ active, onSelect, theme, onTheme }: {
           <div className="grid size-8 place-items-center rounded-lg bg-strong text-[var(--bg-card)]" aria-hidden>
             <BarChart3 className="size-4" />
           </div>
-          <div className="font-semibold text-strong">Mapping Checker</div>
+          <div className="font-semibold text-strong">Requirement Report</div>
         </div>
         <nav className="flex flex-col gap-0.5 p-3" aria-label="หมวดรายงาน">
           {NAV.map(({ key, label, icon: Icon, ready }) => (
