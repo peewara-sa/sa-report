@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import {
   AlertTriangle, BookOpen, ChevronDown, ChevronUp, ChevronsDown, ChevronsUp, ChevronsDownUp, ChevronsUpDown,
-  ClipboardList, Equal, Link2Off, Minus, Search,
+  ClipboardList, Equal, FileDiff, Layers, Link2Off, Minus, Search,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +23,8 @@ const NO_EPIC = "__none__";
 const byKey = (x: Issue, y: Issue) => x.displayId.localeCompare(y.displayId, "en", { numeric: true });
 
 interface Refs { index: IssueIndex; showEpic: boolean; showCr: boolean }
+interface Row { key: string; br: Issue | null; stories: Story[]; epic: string; crs: string[] }
+interface Group { key: string; epic: string | null; rows: Row[] }
 
 export function TraceTab({ a }: { a: Analysis }) {
   const [query, setQuery] = useState("");
@@ -58,7 +60,8 @@ export function TraceTab({ a }: { a: Analysis }) {
   };
   const filtering = !!q || epic !== "all";
 
-  const rows: { key: string; br: Issue | null; stories: Story[] }[] = [];
+  const rows: Row[] = [];
+  const crsOf = (items: Issue[]) => [...new Set(items.flatMap((i) => i.changeRequests))].sort((x, y) => x.localeCompare(y, "en", { numeric: true }));
   if (filter !== "story-orphan") {
     [...a.brs].sort(byKey).forEach((br) => {
       const linked = storiesByBr.get(br.id) || [];
@@ -68,14 +71,34 @@ export function TraceTab({ a }: { a: Analysis }) {
         visible = linked.filter(matches);
         if (!visible.length) return;
       }
-      rows.push({ key: br.id, br, stories: visible });
+      rows.push({ key: br.id, br, stories: visible, epic: br.epicLink, crs: crsOf([br, ...visible]) });
     });
   }
   if (filter !== "br-empty") {
     let orphans = a.storyUnlinked.slice().sort(byKey);
     if (filtering) orphans = orphans.filter(matches);
-    if (orphans.length) rows.push({ key: ORPHAN_KEY, br: null, stories: orphans });
+    if (orphans.length) rows.push({ key: ORPHAN_KEY, br: null, stories: orphans, epic: "", crs: crsOf(orphans) });
   }
+  // จัดกลุ่ม BR ตาม Epic (lane ซ้ายสุด) · ไม่ระบุ Epic ไว้ท้าย · Story ที่ไม่ผูก BR เป็นกลุ่มสุดท้าย
+  const groups: Group[] = [];
+  if (refs.showEpic) {
+    const map = new Map<string, Row[]>();
+    rows.filter((r) => r.br).forEach((r) => { if (!map.has(r.epic)) map.set(r.epic, []); map.get(r.epic)!.push(r); });
+    const label = (k: string) => (epicName(a.issueIndex, k) || k).toLocaleLowerCase("th");
+    [...map.keys()].sort((x, y) => (!x ? 1 : !y ? -1 : label(x).localeCompare(label(y), "th", { numeric: true })))
+      .forEach((k) => groups.push({ key: k || NO_EPIC, epic: k, rows: map.get(k)! }));
+    const orphan = rows.find((r) => !r.br);
+    if (orphan) groups.push({ key: ORPHAN_KEY, epic: null, rows: [orphan] });
+  } else {
+    groups.push({ key: "all", epic: null, rows });
+  }
+  const crCount = new Set(rows.flatMap((r) => r.crs)).size;
+  const epicCount = groups.filter((g) => g.epic).length;
+  // ความกว้าง lane: Epic | BR | User Story | CR (ซ่อน lane ที่ไฟล์ไม่มีข้อมูล)
+  const inner = `minmax(240px,300px) minmax(0,1fr)${refs.showCr ? " minmax(180px,230px)" : ""}`;
+  const lanes = { "--outer": refs.showEpic ? "minmax(170px,200px) minmax(0,1fr)" : "minmax(0,1fr)", "--inner": inner,
+    "--head": `${refs.showEpic ? "minmax(170px,200px) " : ""}${inner}` } as React.CSSProperties;
+
   const shownBr = rows.filter((r) => r.br).length;
   const shownStories = rows.reduce((t, r) => t + r.stories.length, 0);
 
@@ -129,13 +152,29 @@ export function TraceTab({ a }: { a: Analysis }) {
         </Select>
       </div>
 
-      <div className="overflow-hidden rounded-lg border bg-surface" role="region" aria-label="Traceability board">
-        <div className="sticky top-0 z-[2] hidden grid-cols-[minmax(280px,360px)_minmax(0,1fr)] border-b bg-card md:grid" aria-hidden>
+      <div className="overflow-x-auto rounded-lg border bg-surface" role="region" aria-label="Traceability board" style={lanes}>
+        <div className="hidden grid-cols-(--head) md:min-w-[900px] border-b bg-card md:grid" aria-hidden>
+          {refs.showEpic && <LaneTitle icon={<Layers className="size-4" />} label="Epic" count={epicCount} className="border-r" />}
           <LaneTitle icon={<ClipboardList className="size-4" />} label="Business Requirement" count={shownBr} className="border-r" />
-          <LaneTitle icon={<BookOpen className="size-4" />} label="User Story" count={shownStories} />
+          <LaneTitle icon={<BookOpen className="size-4" />} label="User Story" count={shownStories} className={refs.showCr ? "border-r" : ""} />
+          {refs.showCr && <LaneTitle icon={<FileDiff className="size-4" />} label="Change Request" count={crCount} />}
         </div>
-        {rows.length ? rows.map((r) => (
-          <TraceRow key={r.key} rowKey={r.key} br={r.br} stories={r.stories} collapsed={collapsed.has(r.key)} onToggle={() => toggle(r.key)} refs={refs} />
+        {rows.length ? groups.map((g) => (
+          <div key={g.key} className="grid grid-cols-1 border-t md:min-w-[900px] first:border-t-0 md:grid-cols-(--outer)">
+            {refs.showEpic && (
+              <div className="min-w-0 border-b bg-card p-2.5 md:border-r md:border-b-0">
+                <div>
+                  {g.epic === null ? <span className="block px-1 py-2 text-[12.5px] text-subtle">—</span>
+                    : <EpicCard epicKey={g.epic} rows={g.rows} index={refs.index} />}
+                </div>
+              </div>
+            )}
+            <div className="min-w-0">
+              {g.rows.map((r) => (
+                <TraceRow key={r.key} row={r} collapsed={collapsed.has(r.key)} onToggle={() => toggle(r.key)} refs={refs} />
+              ))}
+            </div>
+          </div>
         )) : (
           <div className="px-6 py-10 text-center text-[13px] text-muted-foreground">ไม่พบรายการตามตัวกรอง</div>
         )}
@@ -153,9 +192,8 @@ function LaneTitle({ icon, label, count, className }: { icon: React.ReactNode; l
   );
 }
 
-function TraceRow({ rowKey, br, stories, collapsed, onToggle, refs }: {
-  rowKey: string; br: Issue | null; stories: Story[]; collapsed: boolean; onToggle: () => void; refs: Refs;
-}) {
+function TraceRow({ row, collapsed, onToggle, refs }: { row: Row; collapsed: boolean; onToggle: () => void; refs: Refs }) {
+  const { key: rowKey, br, stories } = row;
   const bodyId = `trace-body-${rowKey.replace(/[^a-zA-Z0-9_-]/g, "_")}`;
   const done = stories.filter((s) => isStrictDoneStatus(s.status)).length;
   const segments = useMemo(() => {
@@ -165,9 +203,9 @@ function TraceRow({ rowKey, br, stories, collapsed, onToggle, refs }: {
   }, [stories]);
   const Chevron = ChevronDown;
   return (
-    <div className="grid grid-cols-1 border-t first:border-t-0 md:grid-cols-[minmax(280px,360px)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 border-t first:border-t-0 md:grid-cols-(--inner)">
       <div className="min-w-0 border-b bg-card p-2.5 md:border-r md:border-b-0">
-        {br ? <TraceCard item={br} refs={refs} /> : (
+        {br ? <TraceCard item={br} refs={refs} hideEpic={refs.showEpic} /> : (
           <div className="flex items-center gap-2 rounded-md border border-dashed border-[color-mix(in_srgb,var(--red)_45%,var(--line))] px-3 py-2.5 text-[13px] font-semibold text-[var(--red-text)]">
             <Link2Off className="size-4" />ไม่ผูกกับ Business Requirement
           </div>
@@ -197,7 +235,10 @@ function TraceRow({ rowKey, br, stories, collapsed, onToggle, refs }: {
           <div id={bodyId}>
             {stories.length ? (
               <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-2">
-                {stories.map((s) => <TraceCard key={s.id} item={s} refs={refs} multi={s.valid.length > 1 ? s.valid.length : 0} />)}
+                {stories.map((s) => (
+                  <TraceCard key={s.id} item={s} refs={refs} multi={s.valid.length > 1 ? s.valid.length : 0}
+                    hideEpic={refs.showEpic && (!br || s.epicLink === row.epic)} />
+                ))}
               </div>
             ) : (
               <div className="flex items-center gap-2 rounded-md border border-dashed border-[color-mix(in_srgb,var(--amber)_45%,var(--line))] px-3 py-2.5 text-[13px] text-strong">
@@ -207,14 +248,79 @@ function TraceRow({ rowKey, br, stories, collapsed, onToggle, refs }: {
           </div>
         )}
       </div>
+      {refs.showCr && (
+        <div className="min-w-0 border-t p-2.5 md:border-t-0 md:border-l">
+          {row.crs.length ? (
+            <div className="flex flex-col gap-2">
+              {row.crs.map((k) => <CrCard key={k} crKey={k} index={refs.index} stories={stories.filter((s) => s.changeRequests.includes(k)).length} onBr={!!br?.changeRequests.includes(k)} />)}
+            </div>
+          ) : <span className="block px-1 py-1 text-[12.5px] text-subtle">—</span>}
+        </div>
+      )}
     </div>
   );
 }
 
-function TraceCard({ item, refs, multi = 0 }: { item: Issue; refs: Refs; multi?: number }) {
+function EpicCard({ epicKey, rows, index }: { epicKey: string; rows: Row[]; index: IssueIndex }) {
+  if (!epicKey) {
+    return (
+      <div className="rounded-md border border-dashed px-3 py-2.5 text-[12.5px] text-muted-foreground">
+        ไม่ระบุ Epic<span className="mt-0.5 block text-[11.5px] text-subtle">BR {formatNumber(rows.length)} รายการ</span>
+      </div>
+    );
+  }
+  const ref = index.get(epicKey.toLocaleUpperCase("en-US"));
+  const name = epicName(index, epicKey);
+  const stories = [...new Map(rows.flatMap((r) => r.stories).map((s) => [s.id, s])).values()];
+  const done = stories.filter((s) => isStrictDoneStatus(s.status)).length;
+  const pct = stories.length ? (done / stories.length) * 100 : 0;
+  return (
+    <div className="relative min-w-0 rounded-md border bg-card py-2 pr-2.5 pl-3.5">
+      <span className="absolute inset-y-0 left-0 w-[3px] rounded-l-md bg-[var(--c-cat-7)]" aria-hidden />
+      <JiraKey id={ref?.displayId || epicKey} className="text-[12.5px]" />
+      <p className="mt-0.5 mb-2 line-clamp-3 text-[13px] leading-snug font-semibold text-strong" title={name || epicKey}>{name ? shortName(name) : "(ไม่พบแถว Epic ในไฟล์)"}</p>
+      {ref?.status && (
+        <span className="mb-2 inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[11.5px] text-strong">
+          <i className="size-[7px] rounded-full" style={{ background: statusColor(ref.status) }} />{ref.status}
+        </span>
+      )}
+      <div className="flex flex-col gap-1 text-[11.5px] text-muted-foreground">
+        <span className="tabular">BR {formatNumber(rows.length)} · Story {formatNumber(stories.length)}</span>
+        {stories.length > 0 && (
+          <>
+            <div className="h-1.5 overflow-hidden rounded-full bg-surface"><div className="h-full bg-done" style={{ width: `${pct}%` }} /></div>
+            <span className="tabular">Done {formatNumber(done)}/{formatNumber(stories.length)}</span>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function CrCard({ crKey, index, stories, onBr }: { crKey: string; index: IssueIndex; stories: number; onBr: boolean }) {
+  const ref = index.get(crKey);
+  const tone = ref?.status ? statusColor(ref.status) : "var(--subtle)";
+  const where = [onBr ? "BR นี้" : "", stories ? `${formatNumber(stories)} Story` : ""].filter(Boolean).join(" · ");
+  return (
+    <div className="relative min-w-0 rounded-md border bg-card py-2 pr-2.5 pl-3.5">
+      <span className="absolute inset-y-0 left-0 w-[2px] rounded-l-md" style={{ background: tone }} aria-hidden />
+      <div className="flex items-center gap-1.5">
+        <span className="rounded bg-brand-soft px-1 text-[10px] font-bold text-primary">CR</span>
+        <JiraKey id={ref?.displayId || crKey} className="text-[12.5px]" />
+      </div>
+      <p className="mt-1 line-clamp-2 text-[12px] leading-normal" title={ref?.summary}>{ref?.summary || <span className="text-subtle">ไม่พบแถว CR ในไฟล์</span>}</p>
+      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-[11.5px] text-muted-foreground">
+        {ref?.status && <span className="inline-flex items-center gap-1.5"><i className="size-[7px] rounded-full" style={{ background: tone }} />{ref.status}</span>}
+        {where && <span>กระทบ {where}</span>}
+      </div>
+    </div>
+  );
+}
+
+function TraceCard({ item, refs, multi = 0, hideEpic = false }: { item: Issue; refs: Refs; multi?: number; hideEpic?: boolean }) {
   const tone = statusColor(item.status);
   const p = priorityInfo(item.priority);
-  const showEpic = refs.showEpic && !!item.epicLink;
+  const showEpic = refs.showEpic && !!item.epicLink && !hideEpic;
   const showCr = refs.showCr && item.changeRequests.length > 0;
   return (
     <div className="relative min-w-0 rounded-md border bg-card py-2 pr-2.5 pl-3.5 transition-colors hover:border-strong">

@@ -3,7 +3,9 @@
 เวอร์ชัน React ของ Mapping Checker · ครบทุกแท็บแล้ว: **ภาพรวม, Business Requirement, User Story, Sprint Spillover, Traceability** (phase 4)
 
 - ปุ่ม **ตั้งค่าคอลัมน์** (ไอคอนคอลัมน์ที่แถบบน) ใช้เปลี่ยนคอลัมน์ที่ระบบเลือกอัตโนมัติ รวมถึง Epic Link, Epic Name, Change Request (Issue link: Change), Changed Item(s) · มีจุดสีฟ้าที่ปุ่มเมื่อมีการแก้จากค่าอัตโนมัติ
-- คอลัมน์ **Epic / Change Request** แสดงในตาราง "ข้อมูลไม่ครบถ้วน" (BR, User Story), ตาราง "ประวัติ Sprint ของ Story" และการ์ดใน Traceability (มีเฉพาะเมื่อไฟล์มีคอลัมน์นั้น) · ชื่อ Epic ดึงจากแถว Epic ในไฟล์ ถ้าไม่มีแถว Epic จะแสดงเป็น Key
+- คอลัมน์ **Epic / Change Request** แสดงในตาราง "ข้อมูลไม่ครบถ้วน" (BR, User Story), ตาราง "ประวัติ Sprint ของ Story" และการ์ดใน Traceability (มีเฉพาะเมื่อไฟล์มีคอลัมน์นั้น)
+- Chart เพิ่ม: **Cycle Time** และ **Release / Fix Version Content** อยู่แท็บ User Story · **Velocity** อยู่แท็บ Sprint Spillover (ไม่มี Story Points จะนับเป็นจำนวน Story แทน)
+- Traceability มี 4 lane: **Epic → Business Requirement → User Story → Change Request** (BR จัดกลุ่มตาม Epic · lane CR รวม CR ของ BR และ Story ในแถวนั้น) · lane ที่ไฟล์ไม่มีข้อมูลจะซ่อนเอง · ชื่อ Epic ดึงจากแถว Epic ในไฟล์ ถ้าไม่มีแถว Epic จะแสดงเป็น Key
 
 ## เปิดใช้งานแบบไม่ต้องลงอะไร
 ดับเบิลคลิก `dist/index.html` ได้เลย (เป็นไฟล์เดียว ใช้ออฟไลน์ได้ ยกเว้นฟอนต์)

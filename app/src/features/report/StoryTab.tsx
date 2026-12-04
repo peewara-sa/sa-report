@@ -1,12 +1,14 @@
 import { STORY_QUALITY_RULES, type Analysis } from "@/lib/analysis";
 import { formatNumber } from "@/lib/format";
 import { Panel, PanelHead } from "@/components/report/Panel";
-import { buildEpicSlots, DimensionBars, EpicDonut, ResolutionDonut, StatusDonut } from "@/components/report/breakdowns";
+import { buildEpicSlots, EpicDonut, ResolutionDonut, StatusDonut } from "@/components/report/breakdowns";
 import { UnlinkedKpi } from "@/components/report/lists";
 import { StorySprintCard } from "@/components/report/StorySprintCard";
 import { CrImpact } from "@/components/report/CrImpact";
 import { StoryTimeline } from "@/components/report/StoryTimeline";
 import { QualityTable } from "@/components/report/QualityTable";
+import { ReleaseContent } from "@/components/report/ReleaseContent";
+import { CycleTime } from "@/components/report/CycleTime";
 
 export function StoryTab({ a, onToast }: { a: Analysis; onToast: (m: string) => void }) {
   const total = a.stories.length;
@@ -28,19 +30,16 @@ export function StoryTab({ a, onToast }: { a: Analysis; onToast: (m: string) => 
         </Panel>
         <StorySprintCard a={a} />
         <Panel className="flex flex-col gap-3">
-          <PanelHead title="User Story แยกตาม Fix Version"
-            sub={a.storyFixVersionSummary.available ? `จาก User Story ${formatNumber(total)} รายการ · หนึ่ง Story อาจมีได้มากกว่าหนึ่ง Fix Version` : "ไม่พบคอลัมน์ Fix Version ในข้อมูล"} />
-          <DimensionBars summary={a.storyFixVersionSummary} total={total} unavailableText="ไม่พบคอลัมน์ Fix Version" ariaLabel="User Story แยกตาม Fix Version" />
-        </Panel>
-        <Panel className="flex flex-col gap-3">
           <PanelHead title="User Story แยกตาม Epic Link"
             sub={a.storyEpicSummary.available ? `จำนวนและเปอร์เซ็นต์จาก User Story ${formatNumber(total)} รายการ` : "ไม่พบคอลัมน์ Epic Link ในข้อมูล"} />
           <EpicDonut summary={a.storyEpicSummary} total={total} unitLabel="User Story" unitShort="Story" slots={slots} />
         </Panel>
+        <CycleTime a={a} hasResolved={a.hasResolved} />
       </div>
+      <ReleaseContent a={a} />
       <CrImpact impact={a.crImpact} totalStories={total} />
       <StoryTimeline timeline={a.storyTimeline} />
-      <QualityTable kind="story" quality={a.storyQuality} rules={STORY_QUALITY_RULES} onToast={onToast} index={a.issueIndex} showEpic={a.hasEpic} showCr={a.hasCr} />
+      <QualityTable kind="story" quality={a.storyQuality} rules={STORY_QUALITY_RULES} onToast={onToast} index={a.issueIndex} showEpic={false} showCr={false} />
     </div>
   );
 }

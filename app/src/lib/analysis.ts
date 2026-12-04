@@ -201,6 +201,7 @@ export function analyze(ds: Dataset, projectFilter: string) {
     crImpact: buildCrImpact(stories, ds, rows),
     issueIndex: buildIssueIndex(ds),
     hasEpic: d.epicLink >= 0,
+    hasResolved: d.resolved >= 0,
     hasCr: d.changeLink.length > 0,
   };
 }

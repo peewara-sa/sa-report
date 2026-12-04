@@ -1,13 +1,13 @@
 import { useEffect, useRef } from "react";
 import * as echarts from "echarts/core";
 import { BarChart, PieChart } from "echarts/charts";
-import { GraphicComponent, GridComponent, LegendComponent, TooltipComponent } from "echarts/components";
+import { GraphicComponent, GridComponent, LegendComponent, MarkLineComponent, TooltipComponent } from "echarts/components";
 import { SVGRenderer } from "echarts/renderers";
 import type { EChartsCoreOption } from "echarts/core";
 import { escapeHtml, formatNumber, formatPercent, percent } from "./format";
 import { useResolvedTheme } from "./theme";
 
-echarts.use([BarChart, PieChart, GridComponent, TooltipComponent, LegendComponent, GraphicComponent, SVGRenderer]);
+echarts.use([BarChart, PieChart, GridComponent, TooltipComponent, LegendComponent, GraphicComponent, MarkLineComponent, SVGRenderer]);
 
 const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 export const resolveColor = (color: string) => {

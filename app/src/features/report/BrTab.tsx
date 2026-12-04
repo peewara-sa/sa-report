@@ -32,19 +32,19 @@ export function BrTab({ a, onToast }: { a: Analysis; onToast: (m: string) => voi
       </div>
       <div className="grid gap-3 lg:grid-cols-2">
         <Panel className="flex flex-col gap-2">
-          <PanelHead title="BR ที่ควรเปลี่ยนสถานะเป็น In Progress" sub="มี User Story ผูกอยู่ และ Story ทุกเรื่องยังไม่มีสถานะเป็น Done">
+          <PanelHead title="Business Requirement ที่สถานะควรเป็น In Progress" sub="มี User Story แล้วแต่สถานะของ User Story ยังไม่เป็น Done">
             <span className="rounded-md border px-2 py-0.5 text-[12px] text-muted-foreground tabular">{formatNumber(rec.inProgress.length)} รายการ</span>
           </PanelHead>
           <RecommendationList items={rec.inProgress} emptyText="ไม่พบ Business Requirement ที่ควรเปลี่ยนเป็น In Progress" />
         </Panel>
         <Panel className="flex flex-col gap-2">
-          <PanelHead title="BR ที่ควรเปลี่ยนสถานะเป็น Done" sub="มี User Story ผูกอยู่ และ Story ทุกเรื่องมีสถานะเป็น Done">
+          <PanelHead title="Business Requirement ที่สถานะควรเป็น Done" sub="User Story ที่อยู่ภายใต้มีสถานะเป็น Done ทั้งหมดแล้ว">
             <span className="rounded-md border px-2 py-0.5 text-[12px] text-muted-foreground tabular">{formatNumber(rec.done.length)} รายการ</span>
           </PanelHead>
           <RecommendationList items={rec.done} emptyText="ไม่พบ Business Requirement ที่ควรเปลี่ยนเป็น Done" />
         </Panel>
       </div>
-      <QualityTable kind="br" quality={a.brQuality} rules={BR_QUALITY_RULES} onToast={onToast} index={a.issueIndex} showEpic={a.hasEpic} showCr={a.hasCr} />
+      <QualityTable kind="br" quality={a.brQuality} rules={BR_QUALITY_RULES} onToast={onToast} index={a.issueIndex} showEpic={false} showCr={false} />
     </div>
   );
 }

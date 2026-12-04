@@ -31,7 +31,7 @@ export function EpicChip({ index, epicKey, className }: { index: IssueIndex; epi
   );
 }
 
-export function CrChips({ index, keys, className }: { index: IssueIndex; keys: string[]; className?: string }) {
+export function CrChips({ index, keys, className, compact }: { index: IssueIndex; keys: string[]; className?: string; compact?: boolean }) {
   if (!keys.length) return <span className="text-subtle">—</span>;
   return (
     <span className={cn("flex flex-wrap gap-1", className)}>
@@ -41,7 +41,7 @@ export function CrChips({ index, keys, className }: { index: IssueIndex; keys: s
           <a key={k} href={href(ref?.displayId || k)} target="_blank" rel="noopener noreferrer"
             title={ref?.summary ? `Change Request ${k}: ${ref.summary}${ref.status ? ` (${ref.status})` : ""}` : `Change Request ${k}`}
             className="inline-flex items-center gap-1 rounded-md bg-brand-soft px-1.5 py-0.5 font-mono text-[11.5px] font-semibold whitespace-nowrap text-primary hover:underline">
-            <span className="font-sans text-[10px] font-bold opacity-70">CR</span>{k}
+            {!compact && <span className="font-sans text-[10px] font-bold opacity-70">CR</span>}{k}
           </a>
         );
       })}

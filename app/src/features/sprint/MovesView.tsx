@@ -126,23 +126,23 @@ function JourneyTable({ rows, allNums, refs }: { rows: Journey[]; allNums: numbe
             <th className={cn(th, "pl-5")}>User Story</th>
             <th className={th}>Summary</th>
             {refs.showEpic && <th className={th}>Epic</th>}
-            {refs.showCr && <th className={th}>Change Request</th>}
+            {refs.showCr && <th className={cn(th, "whitespace-normal")}>Change Request</th>}
             <th className={th}>เส้นทาง Sprint</th>
             <th className={th}>เริ่ม</th>
             <th className={th}>Done ที่</th>
-            <th className={cn(th, "text-right")}>จำนวน Sprint</th>
+            <th className={cn(th, "text-right whitespace-normal")}>จำนวน Sprint</th>
             <th className={th}>สถานะ</th>
-            <th className={cn(th, "pr-5 text-right")}>SP</th>
+            <th className={cn(th, "pr-5 text-right whitespace-normal")}>Story Point</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((j) => (
             <tr key={j.story.id} className="border-b border-line-subtle transition-colors hover:bg-hover/60">
               <td className="py-2.5 pr-3 pl-5 font-semibold whitespace-nowrap text-strong">{j.story.displayId}</td>
-              <td className={cn("truncate px-3", refs.showEpic || refs.showCr ? "max-w-[220px]" : "max-w-[320px]")} title={j.story.summary}>{j.story.summary || "-"}</td>
-              {refs.showEpic && <td className="max-w-[170px] px-3"><EpicChip index={refs.index} epicKey={j.story.epicLink} /></td>}
-              {refs.showCr && <td className="px-3"><CrChips index={refs.index} keys={j.story.changeRequests} /></td>}
-              <td className="w-[22%] min-w-[180px] px-3"><SprintPath allNums={allNums} nums={j.nums} done={j.done} /></td>
+              <td className={cn("truncate px-3", refs.showEpic || refs.showCr ? "max-w-[170px]" : "max-w-[320px]")} title={j.story.summary}>{j.story.summary || "-"}</td>
+              {refs.showEpic && <td className="max-w-[130px] px-3"><EpicChip index={refs.index} epicKey={j.story.epicLink} /></td>}
+              {refs.showCr && <td className="px-3"><CrChips index={refs.index} keys={j.story.changeRequests} compact /></td>}
+              <td className="w-[12%] min-w-[130px] px-3"><SprintPath allNums={allNums} nums={j.nums} done={j.done} /></td>
               <td className="px-3 whitespace-nowrap">Sprint {j.nums[0]}</td>
               <td className={cn("px-3 whitespace-nowrap", j.done ? "font-semibold text-[var(--c-status-done)]" : "text-subtle")}>
                 {j.done ? `Sprint ${j.nums[j.nums.length - 1]}` : "ยังไม่ Done"}

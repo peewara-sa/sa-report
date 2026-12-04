@@ -1,6 +1,6 @@
 import { readStorage } from "@/lib/safeStorage";
 import { useMemo, useState } from "react";
-import { CalendarX2, ListEnd } from "lucide-react";
+import { CalendarX2, Gauge, ListEnd } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { buildSprintMoves, computeSprintOverdue, loadSprintDates, saveSprintDates, type AllSprintDates, type SprintDates } from "@/lib/sprint";
@@ -8,8 +8,9 @@ import { formatNumber } from "@/lib/format";
 import type { ReportStore } from "@/lib/store";
 import { MovesView, type JourneyFilter } from "./MovesView";
 import { OverdueView } from "./OverdueView";
+import { VelocityView } from "./VelocityView";
 
-type View = "moves" | "overdue";
+type View = "moves" | "velocity" | "overdue";
 const VIEW_KEY = "saReport.react.sprintView";
 
 export function SprintTab({ store }: { store: ReportStore }) {
@@ -59,6 +60,7 @@ export function SprintTab({ store }: { store: ReportStore }) {
       <div className="flex flex-wrap items-end gap-3 border-b">
         <TabsList className="border-b-0">
           <TabsTrigger value="moves"><ListEnd />การยก Sprint</TabsTrigger>
+          <TabsTrigger value="velocity"><Gauge />Velocity</TabsTrigger>
           <TabsTrigger value="overdue">
             <CalendarX2 />เกินกำหนด
             {lateCount > 0 && <span className="rounded-full bg-blocked px-1.5 text-[11px] leading-[18px] font-semibold text-white tabular">{formatNumber(lateCount)}</span>}
@@ -86,6 +88,9 @@ export function SprintTab({ store }: { store: ReportStore }) {
           focus={focus} setFocus={setFocus}
           refs={refs}
         />
+      </TabsContent>
+      <TabsContent value="velocity" className="outline-none">
+        <VelocityView series={series} />
       </TabsContent>
       <TabsContent value="overdue" className="outline-none">
         {overdue && (
