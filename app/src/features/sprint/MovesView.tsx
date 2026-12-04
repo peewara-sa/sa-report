@@ -1,7 +1,7 @@
 import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { formatNumber, formatPercent, percent } from "@/lib/format";
+import { formatNumber, formatPercent, formatPoints, percent } from "@/lib/format";
 import { statusColor } from "@/lib/status";
 import type { Journey, SprintSeries } from "@/lib/sprint";
 import { cn } from "@/lib/utils";
@@ -92,7 +92,7 @@ export function MovesView({ series, query, setQuery, filter, setFilter, focus, s
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative min-w-56 flex-1">
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle" />
-              <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={refs.showEpic || refs.showCr ? "ค้นหา Key, Summary, Assignee, Epic หรือ CR" : "ค้นหา Key, Summary หรือ Assignee"} aria-label="ค้นหาในเส้นทาง Sprint" className="pl-9" />
+              <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={refs.showEpic || refs.showCr ? "ค้นหา Key, Summary, Assignee, Epic หรือ Change Request" : "ค้นหา Key, Summary หรือ Assignee"} aria-label="ค้นหาในเส้นทาง Sprint" className="pl-9" />
             </div>
             <Select value={filter} onValueChange={(v) => setFilter(v as JourneyFilter)}>
               <SelectTrigger className="w-60" aria-label="กรองเส้นทาง Sprint"><SelectValue /></SelectTrigger>
@@ -140,9 +140,9 @@ function JourneyTable({ rows: input, allNums, refs }: { rows: Journey[]; allNums
       <table className="w-full border-collapse text-[13.5px]">
         <thead className="sticky top-0 z-[1] bg-surface">
           <tr className="border-b">
-            <SortTh k="key" sort={sort} className={cn(th, "pl-5")}>User Story</SortTh>
+            {refs.showEpic && <SortTh k="epic" sort={sort} className={cn(th, "pl-5")}>Epic</SortTh>}
+            <SortTh k="key" sort={sort} className={cn(th, refs.showEpic ? "" : "pl-5")}>User Story</SortTh>
             <SortTh k="summary" sort={sort} className={th}>Summary</SortTh>
-            {refs.showEpic && <SortTh k="epic" sort={sort} className={th}>Epic</SortTh>}
             {refs.showCr && <SortTh k="cr" sort={sort} className={cn(th, "whitespace-normal")}>Change Request</SortTh>}
             <SortTh k="path" sort={sort} className={th}>เส้นทาง Sprint</SortTh>
             <SortTh k="start" sort={sort} className={th}>เริ่ม</SortTh>
@@ -155,11 +155,11 @@ function JourneyTable({ rows: input, allNums, refs }: { rows: Journey[]; allNums
         <tbody>
           {rows.map((j) => (
             <tr key={j.story.id} className="border-b border-line-subtle transition-colors hover:bg-hover/60">
-              <td className="py-2.5 pr-3 pl-5 font-semibold whitespace-nowrap text-strong">{j.story.displayId}</td>
-              <td className={cn("truncate px-3", refs.showEpic || refs.showCr ? "max-w-[170px]" : "max-w-[320px]")} title={j.story.summary}>{j.story.summary || "-"}</td>
-              {refs.showEpic && <td className="max-w-[130px] px-3"><EpicChip index={refs.index} epicKey={j.story.epicLink} /></td>}
+              {refs.showEpic && <td className="max-w-[140px] py-2.5 pr-2 pl-5"><EpicChip index={refs.index} epicKey={j.story.epicLink} /></td>}
+              <td className={cn("py-2.5 pr-3 font-semibold whitespace-nowrap text-strong", refs.showEpic ? "pl-3" : "pl-5")}>{j.story.displayId}</td>
+              <td className={cn("truncate px-3", refs.showEpic || refs.showCr ? "max-w-[140px]" : "max-w-[320px]")} title={j.story.summary}>{j.story.summary || "-"}</td>
               {refs.showCr && <td className="px-3"><CrChips index={refs.index} keys={j.story.changeRequests} compact /></td>}
-              <td className="w-[12%] min-w-[130px] px-3"><SprintPath allNums={allNums} nums={j.nums} done={j.done} /></td>
+              <td className="w-[10%] min-w-[120px] px-3"><SprintPath allNums={allNums} nums={j.nums} done={j.done} /></td>
               <td className="px-3 whitespace-nowrap">Sprint {j.nums[0]}</td>
               <td className={cn("px-3 whitespace-nowrap", j.done ? "font-semibold text-[var(--c-status-done)]" : "text-subtle")}>
                 {j.done ? `Sprint ${j.nums[j.nums.length - 1]}` : "ยังไม่ Done"}
@@ -169,7 +169,7 @@ function JourneyTable({ rows: input, allNums, refs }: { rows: Journey[]; allNums
                 <span className="mr-1.5 inline-block size-2 rounded-full" style={{ background: statusColor(j.story.status) }} />
                 {j.story.status}
               </td>
-              <td className="pr-5 pl-3 text-right tabular">{j.story.storyPoints || "-"}</td>
+              <td className="pr-5 pl-3 text-right tabular">{formatPoints(j.story.storyPoints) || "-"}</td>
             </tr>
           ))}
         </tbody>

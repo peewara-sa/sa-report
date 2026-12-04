@@ -27,7 +27,7 @@ export function BrTab({ a, onToast }: { a: Analysis; onToast: (m: string) => voi
         <Panel className="flex flex-col gap-3">
           <PanelHead title="Business Requirement แยกตาม Epic Link"
             sub={a.brEpicSummary.available ? `จำนวนและเปอร์เซ็นต์จาก Business Requirement ${formatNumber(total)} รายการ` : "ไม่พบคอลัมน์ Epic Link ในข้อมูล"} />
-          <EpicDonut summary={a.brEpicSummary} total={total} unitLabel="Business Requirement" unitShort="BR" slots={slots} />
+          <EpicDonut summary={a.brEpicSummary} total={total} unitLabel="Business Requirement" unitShort="รายการ" slots={slots} />
         </Panel>
       </div>
       <div className="grid gap-3 lg:grid-cols-2">

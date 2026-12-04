@@ -49,7 +49,7 @@ export function RecommendationList({ items, emptyText }: { items: BrWithStories[
             <span className="truncate" title={br.summary}>{br.summary || "ไม่มี Summary"}</span>
           </div>
           <span className="text-[12px] text-subtle">
-            สถานะ BR ปัจจุบัน: {br.status} · Story {formatNumber(br.linkedStories.length)} เรื่อง ({statusSummary(br.linkedStories).map((s) => `${s.status} ${formatNumber(s.count)}`).join(", ")})
+            สถานะ Business Requirement ปัจจุบัน: {br.status} · Story {formatNumber(br.linkedStories.length)} เรื่อง ({statusSummary(br.linkedStories).map((s) => `${s.status} ${formatNumber(s.count)}`).join(", ")})
           </span>
         </li>
       ))}

@@ -94,7 +94,7 @@ export function TraceTab({ a }: { a: Analysis }) {
     if (filtering) orphans = orphans.filter(matches);
     if (orphans.length) rows.push({ key: ORPHAN_KEY, br: null, stories: orphans, epic: "", crs: crsOf(orphans) });
   }
-  // จัดกลุ่ม BR ตาม Epic (lane ซ้ายสุด) · ไม่ระบุ Epic ไว้ท้าย · Story ที่ไม่ผูก BR เป็นกลุ่มสุดท้าย
+  // จัดกลุ่ม BR ตาม Epic (lane ซ้ายสุด) · ไม่ระบุ Epic ไว้ท้าย · Story ที่ไม่ผูก Business Requirement เป็นกลุ่มสุดท้าย
   const groups: Group[] = [];
   if (refs.laneEpic) {
     const map = new Map<string, Row[]>();
@@ -134,7 +134,7 @@ export function TraceTab({ a }: { a: Analysis }) {
     <Panel className="flex flex-col gap-4">
       <PanelHead
         title="Traceability Board"
-        sub={`Business Requirement ${formatNumber(a.brs.length)} รายการ · User Story ${formatNumber(a.stories.length)} รายการ · BR ที่ยังไม่มี Story ${formatNumber(a.brUnlinked.length)} · Story ที่ไม่ผูก BR ${formatNumber(a.storyUnlinked.length)}`}
+        sub={`Business Requirement ${formatNumber(a.brs.length)} รายการ · User Story ${formatNumber(a.stories.length)} รายการ · Business Requirement ที่ยังไม่มี Story ${formatNumber(a.brUnlinked.length)} · Story ที่ไม่ผูก Business Requirement ${formatNumber(a.storyUnlinked.length)}`}
       >
         <Button variant="outline" size="sm" onClick={() => setAll(!allCollapsed)} disabled={!rows.length}>
           {allCollapsed ? <ChevronsUpDown /> : <ChevronsDownUp />}{allCollapsed ? "ขยายทั้งหมด" : "ย่อทั้งหมด"}
@@ -145,7 +145,7 @@ export function TraceTab({ a }: { a: Analysis }) {
         <div className="relative min-w-56 flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle" />
           <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
-            placeholder={refs.showEpic || refs.showCr ? "ค้นหา Key, Summary, Assignee, Epic หรือ CR" : "ค้นหา Key, Summary, Assignee"}
+            placeholder={refs.showEpic || refs.showCr ? "ค้นหา Key, Summary, Assignee, Epic หรือ Change Request" : "ค้นหา Key, Summary, Assignee"}
             aria-label="ค้นหาใน Traceability" className="pl-9" />
         </div>
         {epics.length > 0 && (
@@ -166,8 +166,8 @@ export function TraceTab({ a }: { a: Analysis }) {
           <SelectTrigger className="w-60" aria-label="กรอง Traceability"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">แสดงทั้งหมด</SelectItem>
-            <SelectItem value="br-empty">BR ที่ยังไม่มี User Story</SelectItem>
-            <SelectItem value="story-orphan">User Story ที่ไม่ผูกกับ BR</SelectItem>
+            <SelectItem value="br-empty">Business Requirement ที่ยังไม่มี User Story</SelectItem>
+            <SelectItem value="story-orphan">User Story ที่ไม่ผูกกับ Business Requirement</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -249,7 +249,7 @@ function TraceRow({ row, collapsed, onToggle, refs }: { row: Row; collapsed: boo
         <button type="button" onClick={onToggle} aria-expanded={!collapsed} aria-controls={bodyId}
           className="mb-2 flex w-full cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-[12.5px] font-semibold text-muted-foreground hover:bg-hover hover:text-strong">
           <Chevron className={cn("size-4 transition-transform", collapsed && "-rotate-90")} />
-          {br ? "User Story ที่เชื่อมโยง" : "User Story ที่ไม่ผูกกับ BR"}
+          {br ? "User Story ที่เชื่อมโยง" : "User Story ที่ไม่ผูกกับ Business Requirement"}
           <span className="ml-auto font-mono tabular">{formatNumber(stories.length)}</span>
         </button>
         {collapsed ? (
@@ -299,7 +299,7 @@ function EpicCard({ epicKey, rows, index }: { epicKey: string; rows: Row[]; inde
   if (!epicKey) {
     return (
       <div className="rounded-md border border-dashed px-3 py-2.5 text-[12.5px] text-muted-foreground">
-        ไม่ระบุ Epic<span className="mt-0.5 block text-[11.5px] text-subtle">BR {formatNumber(rows.length)} รายการ</span>
+        ไม่ระบุ Epic<span className="mt-0.5 block text-[11.5px] text-subtle">Business Requirement {formatNumber(rows.length)} รายการ</span>
       </div>
     );
   }
@@ -319,7 +319,7 @@ function EpicCard({ epicKey, rows, index }: { epicKey: string; rows: Row[]; inde
         </span>
       )}
       <div className="flex flex-col gap-1 text-[11.5px] text-muted-foreground">
-        <span className="tabular">BR {formatNumber(rows.length)} · Story {formatNumber(stories.length)}</span>
+        <span className="tabular">Business Requirement {formatNumber(rows.length)} · Story {formatNumber(stories.length)}</span>
         {stories.length > 0 && (
           <>
             <div className="h-1.5 overflow-hidden rounded-full bg-surface"><div className="h-full bg-done" style={{ width: `${pct}%` }} /></div>
@@ -334,15 +334,15 @@ function EpicCard({ epicKey, rows, index }: { epicKey: string; rows: Row[]; inde
 function CrCard({ crKey, index, stories, onBr }: { crKey: string; index: IssueIndex; stories: number; onBr: boolean }) {
   const ref = index.get(crKey);
   const tone = ref?.status ? statusColor(ref.status) : "var(--subtle)";
-  const where = [onBr ? "BR นี้" : "", stories ? `${formatNumber(stories)} Story` : ""].filter(Boolean).join(" · ");
+  const where = [onBr ? "Business Requirement นี้" : "", stories ? `${formatNumber(stories)} Story` : ""].filter(Boolean).join(" · ");
   return (
     <div className="relative min-w-0 rounded-md border bg-card py-2 pr-2.5 pl-3.5">
       <span className="absolute inset-y-0 left-0 w-[2px] rounded-l-md" style={{ background: tone }} aria-hidden />
       <div className="flex items-center gap-1.5">
-        <span className="rounded bg-brand-soft px-1 text-[10px] font-bold text-primary">CR</span>
+        <FileDiff className="size-3.5 shrink-0 text-primary" aria-hidden />
         <JiraKey id={ref?.displayId || crKey} className="text-[12.5px]" />
       </div>
-      <p className="mt-1 line-clamp-2 text-[12px] leading-normal" title={ref?.summary}>{ref?.summary || <span className="text-subtle">ไม่พบแถว CR ในไฟล์</span>}</p>
+      <p className="mt-1 line-clamp-2 text-[12px] leading-normal" title={ref?.summary}>{ref?.summary || <span className="text-subtle">ไม่พบแถว Change Request ในไฟล์</span>}</p>
       <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-[11.5px] text-muted-foreground">
         {ref?.status && <span className="inline-flex items-center gap-1.5"><i className="size-[7px] rounded-full" style={{ background: tone }} />{ref.status}</span>}
         {where && <span>กระทบ {where}</span>}
@@ -359,12 +359,12 @@ function TraceCard({ item, refs, multi = 0, hideEpic = false }: { item: Issue; r
   return (
     <div className="relative min-w-0 rounded-md border bg-card py-2 pr-2.5 pl-3.5 transition-colors hover:border-strong">
       <span className="absolute inset-y-0 left-0 w-[2px] rounded-l-md" style={{ background: tone }} aria-hidden />
-      <div className="mb-1 flex items-center justify-between gap-2">
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <JiraKey id={item.displayId} className="text-[13px]" />
         {multi > 0 && (
           <span title={`User Story นี้เชื่อมกับ ${multi} Business Requirement`}
             className="rounded border border-[color-mix(in_srgb,var(--amber)_35%,transparent)] bg-[color-mix(in_srgb,var(--amber)_12%,transparent)] px-1.5 text-[11px] font-semibold whitespace-nowrap text-strong">
-            {multi} BR
+            {multi} Business Requirement
           </span>
         )}
       </div>

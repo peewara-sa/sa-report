@@ -2,6 +2,7 @@
 import type { IssueIndex } from "@/lib/analysis";
 import { shortName } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { FileDiff } from "lucide-react";
 import { JIRA_BROWSE_BASE_URL } from "./JiraKey";
 
 // ชื่อ Epic: ใช้ Epic Name จากแถว Epic ในไฟล์ ถ้าไม่มีใช้ Summary ถ้าไม่มีแถว Epic ใช้ Key
@@ -41,7 +42,7 @@ export function CrChips({ index, keys, className, compact }: { index: IssueIndex
           <a key={k} href={href(ref?.displayId || k)} target="_blank" rel="noopener noreferrer"
             title={ref?.summary ? `Change Request ${k}: ${ref.summary}${ref.status ? ` (${ref.status})` : ""}` : `Change Request ${k}`}
             className="inline-flex items-center gap-1 rounded-md bg-brand-soft px-1.5 py-0.5 font-mono text-[11.5px] font-semibold whitespace-nowrap text-primary hover:underline">
-            {!compact && <span className="font-sans text-[10px] font-bold opacity-70">CR</span>}{k}
+            {!compact && <FileDiff className="size-3 shrink-0 opacity-70" aria-hidden />}{k}
           </a>
         );
       })}

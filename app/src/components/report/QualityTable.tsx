@@ -10,7 +10,7 @@ import { priorityRank, statusSortValue, useSort, type SortSpec } from "@/lib/sor
 import { SortTh } from "@/components/ui/sort-header";
 import { dateStamp, downloadCsv } from "@/lib/csvExport";
 import type { Issue } from "@/lib/dataset";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, formatPoints } from "@/lib/format";
 import { statusColor } from "@/lib/status";
 import { JiraKey } from "./JiraKey";
 import { CrChips, EpicChip, crText, epicText } from "./IssueRefs";
@@ -55,7 +55,7 @@ export function QualityTable<T extends Issue>({ kind, quality, rules, onToast, i
   const sub = quality.missingColumns.length
     ? `ไม่พบคอลัมน์ ${quality.missingColumns.join(", ")} จึงถือว่า ${unit} ทุกเรื่องขาดข้อมูลดังกล่าว`
     : kind === "story" ? "ต้องมี Priority, Assignee, Story Points และ Acceptance Criteria" : "ต้องมี Priority และ Assignee";
-  const suggestNote = "Priority ที่แนะนำ ตั้งต้นจาก Priority ของ BR ที่ผูกอยู่ แล้วปรับตามขนาดงาน (Story Points / Original Estimate) · เป็นเพียงคำแนะนำ ชี้ที่ป้ายเพื่อดูเหตุผล";
+  const suggestNote = "Priority ที่แนะนำ ตั้งต้นจาก Priority ของ Business Requirement ที่ผูกอยู่ แล้วปรับตามขนาดงาน (Story Points / Original Estimate) · เป็นเพียงคำแนะนำ ชี้ที่ป้ายเพื่อดูเหตุผล";
 
   function exportCsv() {
     if (!rows.length) return onToast(`ไม่มี ${unit} ที่ข้อมูลไม่ครบถ้วนตามตัวกรองสำหรับดาวน์โหลด`);
@@ -67,7 +67,7 @@ export function QualityTable<T extends Issue>({ kind, quality, rules, onToast, i
     ];
     const data: unknown[][] = kind === "story"
       ? [["User Story", "Summary", "Status", "Assignee", "Priority", "Story Points", "Acceptance Criteria", "Missing Fields", ...extraHead],
-        ...rows.map((s) => [s.displayId, s.summary, s.status, s.assignee, s.priority, s.storyPoints, s.acceptanceCriteria ? "มีข้อมูล" : "ไม่มีข้อมูล", s.qualityIssues.map(qualityLabel).join("; "), ...extra(s)])]
+        ...rows.map((s) => [s.displayId, s.summary, s.status, s.assignee, s.priority, formatPoints(s.storyPoints), s.acceptanceCriteria ? "มีข้อมูล" : "ไม่มีข้อมูล", s.qualityIssues.map(qualityLabel).join("; "), ...extra(s)])]
       : [["Business Requirement", "Summary", "Status", "Assignee", "Priority", "Missing Fields", ...extraHead],
         ...rows.map((b) => [b.displayId, b.summary, b.status, b.assignee, b.priority, b.qualityIssues.map(qualityLabel).join("; "), ...extra(b)])];
     downloadCsv(`${kind === "story" ? "story" : "br"}-data-quality-${dateStamp()}.csv`, data);
@@ -84,7 +84,7 @@ export function QualityTable<T extends Issue>({ kind, quality, rules, onToast, i
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-56 flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle" />
-            <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={showEpic || showCr ? "ค้นหารหัส, Summary, สถานะ, Epic หรือ CR" : "ค้นหารหัส, Summary หรือสถานะ"} aria-label={`ค้นหา ${unit} ที่ข้อมูลไม่ครบถ้วน`} className="pl-9" />
+            <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={showEpic || showCr ? "ค้นหารหัส, Summary, สถานะ, Epic หรือ Change Request" : "ค้นหารหัส, Summary หรือสถานะ"} aria-label={`ค้นหา ${unit} ที่ข้อมูลไม่ครบถ้วน`} className="pl-9" />
           </div>
           <Select value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
             <SelectTrigger className="w-56" aria-label="กรองข้อมูลที่ขาด"><SelectValue /></SelectTrigger>

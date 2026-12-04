@@ -103,7 +103,7 @@ function Body({ store, onDone, onToast }: { store: ReportStore; onDone: () => vo
           ระบบเลือกคอลัมน์ให้อัตโนมัติจากหัวตาราง Jira · เปลี่ยนได้ถ้าไฟล์ใช้ชื่อคอลัมน์ต่างไป
           <span className="mt-1 block text-[12px] text-subtle">
             {raw.fileName} · {formatNumber(raw.rows.length)} แถว · {formatNumber(raw.headers.length)} คอลัมน์
-            {draft.type >= 0 && ` · Story ${formatNumber(counts.story)} · BR ${formatNumber(counts.br)}`}
+            {draft.type >= 0 && ` · User Story ${formatNumber(counts.story)} · Business Requirement ${formatNumber(counts.br)}`}
           </span>
         </DialogDescription>
       </DialogHeader>

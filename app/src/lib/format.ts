@@ -11,3 +11,11 @@ export function escapeHtml(value: unknown) {
 
 // ตัด prefix แบบ [D2S][SIN26006] ออกให้ชื่อโปรเจคสั้นลง
 export const shortName = (name: string) => name.replace(/^(\s*\[[^\]]*\])+\s*/, "") || name;
+
+// Story Point: 13.0 → 13 · 0.5 → 0.5 · ไม่ใช่ตัวเลขคืนค่าเดิม
+export function formatPoints(value: unknown) {
+  const text = String(value ?? "").trim();
+  if (!text) return "";
+  const n = Number(text.replace(/,/g, ""));
+  return Number.isFinite(n) ? new Intl.NumberFormat("th-TH", { maximumFractionDigits: 2 }).format(n) : text;
+}

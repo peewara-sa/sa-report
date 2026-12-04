@@ -26,7 +26,7 @@ export function ProjectPick({ store, tabLabel }: { store: ReportStore; tabLabel:
           >
             <span className="min-w-0 flex-1">
               <strong className="block truncate font-semibold text-strong">{shortName(p.name)}</strong>
-              <span className="text-[12.5px] text-muted-foreground">BR {formatNumber(count(brs, p.id))} · Story {formatNumber(count(stories, p.id))}</span>
+              <span className="text-[12.5px] text-muted-foreground">Business Requirement {formatNumber(count(brs, p.id))} · User Story {formatNumber(count(stories, p.id))}</span>
             </span>
             <ArrowRight className="size-4 text-subtle transition group-hover:translate-x-0.5 group-hover:text-primary" />
           </button>

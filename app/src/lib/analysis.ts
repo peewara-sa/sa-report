@@ -33,10 +33,10 @@ function suggestPriority(s: Issue & { valid: string[] }, brById: Map<string, Iss
   let rank: number;
   if (brRanks.length) {
     rank = brRanks[0].r;
-    reasons.push(`BR ${brRanks[0].id} มี Priority ${brRanks[0].p}`);
+    reasons.push(`Business Requirement ${brRanks[0].id} มี Priority ${brRanks[0].p}`);
   } else {
     rank = 1;
-    reasons.push(s.valid.length ? "BR ที่ผูกอยู่ยังไม่มี Priority จึงตั้งต้นที่ Medium" : "ไม่ได้ผูกกับ BR จึงตั้งต้นที่ Medium");
+    reasons.push(s.valid.length ? "Business Requirement ที่ผูกอยู่ยังไม่มี Priority จึงตั้งต้นที่ Medium" : "ไม่ได้ผูกกับ Business Requirement จึงตั้งต้นที่ Medium");
   }
   const sp = Number(String(s.storyPoints).replace(/,/g, ""));
   const estSec = Number(String(s.originalEstimate).replace(/,/g, ""));
@@ -214,8 +214,8 @@ export function analyze(ds: Dataset, projectFilter: string) {
     let reason: string;
     if (!s.references.length) { category = "unmapped"; reason = "ไม่พบค่าในคอลัมน์ Requirement ที่เลือก"; }
     else if (!invalid.length) { category = "mapped"; reason = "พบ Business Requirement ครบทุกหมายเลข"; }
-    else if (valid.length) { category = "partial"; reason = `พบ ${valid.length} BR และไม่พบ ${invalid.length} BR`; }
-    else { category = "missing"; reason = "หมายเลข BR ที่อ้างอิงไม่อยู่ในไฟล์ Business Requirement"; }
+    else if (valid.length) { category = "partial"; reason = `พบ ${valid.length} Business Requirement และไม่พบ ${invalid.length} Business Requirement`; }
+    else { category = "missing"; reason = "หมายเลข Business Requirement ที่อ้างอิงไม่อยู่ในไฟล์ Business Requirement"; }
     return { ...s, valid, invalid, category, reason };
   });
   const brById = new Map(brs.map((b) => [b.id, b]));

@@ -18,7 +18,7 @@ export function OverviewTab({ a, store }: { a: Analysis; store: ReportStore }) {
           <Kpi label="โปรเจค" value={formatNumber(stats.length)} note="ในไฟล์นี้" />
           <Kpi label="Business Requirement" value={formatNumber(sum("brs"))} note={`Done ${formatPercent(percent(sum("brDone"), sum("brs")))}`} tone="var(--c-cat-7)" />
           <Kpi label="User Story" value={formatNumber(sum("stories"))} note={`Done ${formatPercent(percent(sum("storyDone"), sum("stories")))}`} tone="var(--c-sprint-current)" />
-          <Kpi label="ต้องตามต่อ" value={formatNumber(sum("brUnlinked") + sum("storyUnlinked"))} note={`BR ไม่ผูก Story ${formatNumber(sum("brUnlinked"))} · Story ไม่ผูก BR ${formatNumber(sum("storyUnlinked"))}`} tone="var(--red)" />
+          <Kpi label="ต้องตามต่อ" value={formatNumber(sum("brUnlinked") + sum("storyUnlinked"))} note={`Business Requirement ไม่ผูก Story ${formatNumber(sum("brUnlinked"))} · Story ไม่ผูก Business Requirement ${formatNumber(sum("storyUnlinked"))}`} tone="var(--red)" />
         </div>
         <ProjectBreakdown stats={stats} onSelect={store.setProjectFilter} />
       </div>

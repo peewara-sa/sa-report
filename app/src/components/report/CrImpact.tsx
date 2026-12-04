@@ -16,7 +16,7 @@ export function CrImpact({ impact, totalStories }: { impact: Impact; totalStorie
   return (
     <Panel className="flex flex-col gap-3">
       <PanelHead title="Change Request ที่กระทบ User Story" sub={sub}>
-        <span className="rounded-md border px-2 py-0.5 text-[12px] text-muted-foreground tabular">{formatNumber(impact.groups.length)} CR</span>
+        <span className="rounded-md border px-2 py-0.5 text-[12px] text-muted-foreground tabular">{formatNumber(impact.groups.length)} Change Request</span>
       </PanelHead>
       {impact.groups.length > 0 && <CrChart groups={impact.groups} />}
       {!impact.available ? (
@@ -26,11 +26,11 @@ export function CrImpact({ impact, totalStories }: { impact: Impact; totalStorie
       ) : (
         <div className="flex max-h-[560px] flex-col gap-2.5 overflow-y-auto">
           {impact.groups.map((g) => (
-            <CrGroupBlock key={g.key} title={<><Tag>CR</Tag><JiraKey id={g.key} className="font-mono" />{g.summary && <span className="truncate text-strong" title={g.summary}>{g.summary}</span>}</>}
-              meta={`${formatNumber(g.stories.length)} Story · Done ${formatNumber(g.done)}/${formatNumber(g.stories.length)}${g.status ? ` · สถานะ CR: ${g.status}` : ""}`} stories={g.stories} />
+            <CrGroupBlock key={g.key} title={<><Tag>Change Request</Tag><JiraKey id={g.key} className="font-mono" />{g.summary && <span className="truncate text-strong" title={g.summary}>{g.summary}</span>}</>}
+              meta={`${formatNumber(g.stories.length)} Story · Done ${formatNumber(g.done)}/${formatNumber(g.stories.length)}${g.status ? ` · สถานะ Change Request: ${g.status}` : ""}`} stories={g.stories} />
           ))}
           {impact.unlinkedWithItems.length > 0 && (
-            <CrGroupBlock title={<><Tag warn>?</Tag><span className="text-strong">มี Changed Item(s) แต่ยังไม่ผูก CR</span></>} meta={`${formatNumber(impact.unlinkedWithItems.length)} Story`} stories={impact.unlinkedWithItems} />
+            <CrGroupBlock title={<><Tag warn>?</Tag><span className="text-strong">มี Changed Item(s) แต่ยังไม่ผูก Change Request</span></>} meta={`${formatNumber(impact.unlinkedWithItems.length)} Story`} stories={impact.unlinkedWithItems} />
           )}
         </div>
       )}
@@ -39,7 +39,7 @@ export function CrImpact({ impact, totalStories }: { impact: Impact; totalStorie
 }
 
 function Tag({ children, warn }: { children: React.ReactNode; warn?: boolean }) {
-  return <span className={`rounded px-1.5 text-[11px] font-bold ${warn ? "bg-[color-mix(in_srgb,var(--amber)_18%,transparent)] text-strong" : "bg-brand-soft text-primary"}`}>{children}</span>;
+  return <span className={`shrink-0 rounded px-1.5 text-[11px] font-bold whitespace-nowrap ${warn ? "bg-[color-mix(in_srgb,var(--amber)_18%,transparent)] text-strong" : "bg-brand-soft text-primary"}`}>{children}</span>;
 }
 
 function CrGroupBlock({ title, meta, stories }: { title: React.ReactNode; meta: string; stories: Story[] }) {
