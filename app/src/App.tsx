@@ -1,0 +1,75 @@
+import { useEffect, useRef, useState } from "react";
+import { useReportStore } from "@/lib/store";
+import { useTheme } from "@/lib/theme";
+import { readStorage } from "@/lib/safeStorage";
+import { Sidebar } from "@/features/layout/Sidebar";
+import { Header } from "@/features/layout/Header";
+import { ProjectPick } from "@/features/layout/ProjectPick";
+import { NAV, type TabKey } from "@/features/layout/nav";
+import { UploadCard } from "@/features/upload/UploadCard";
+import { SprintTab } from "@/features/sprint/SprintTab";
+import { OverviewTab } from "@/features/report/OverviewTab";
+import { BrTab } from "@/features/report/BrTab";
+import { StoryTab } from "@/features/report/StoryTab";
+
+const TAB_KEY = "saReport.react.tab";
+
+export default function App() {
+  const store = useReportStore();
+  const { pref, setPref } = useTheme();
+  const [tab, setTabState] = useState<TabKey>(() => {
+    const saved = readStorage("session", TAB_KEY) as TabKey | null;
+    return saved && NAV.some((n) => n.key === saved && n.ready) ? saved : "overview";
+  });
+  const setTab = (t: TabKey) => {
+    setTabState(t);
+    try { sessionStorage.setItem(TAB_KEY, t); } catch { /* ignore */ }
+    window.scrollTo({ top: 0 });
+  };
+  const meta = NAV.find((n) => n.key === tab)!;
+
+  // toast เล็ก ๆ มุมล่าง
+  const [toast, setToast] = useState<string | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const showToast = (m: string) => { setToast(m); window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setToast(null), 2600); };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const a = store.analysis;
+  const viewKey = `${store.dataset?.loadedAt}-${store.projectFilter}`;
+
+  let content: React.ReactNode;
+  if (!store.dataset || !a) content = <UploadCard store={store} />;
+  else if (store.isMultiProjectView && tab !== "overview") content = <ProjectPick store={store} tabLabel={meta.label} />;
+  else if (tab === "overview") content = <OverviewTab key={viewKey} a={a} store={store} />;
+  else if (tab === "br") content = <BrTab key={viewKey} a={a} onToast={showToast} />;
+  else if (tab === "story") content = <StoryTab key={viewKey} a={a} onToast={showToast} />;
+  else content = <SprintTab key={viewKey} store={store} />;
+
+  return (
+    <div className="flex min-h-dvh">
+      <Sidebar active={tab} onSelect={setTab} theme={pref} onTheme={setPref} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Header store={store} tab={tab} onToast={showToast} />
+        <MobileNav active={tab} onSelect={setTab} />
+        <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 md:px-7">{content}</main>
+      </div>
+      {toast && (
+        <div role="status" className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-strong px-4 py-2.5 text-[13px] text-[var(--bg-card)] shadow-lg">{toast}</div>
+      )}
+    </div>
+  );
+}
+
+// จอแคบ: เมนูแท็บแนวนอนแทน sidebar
+function MobileNav({ active, onSelect }: { active: TabKey; onSelect: (k: TabKey) => void }) {
+  return (
+    <nav className="flex gap-1 overflow-x-auto border-b bg-surface px-3 py-2 md:hidden" aria-label="หมวดรายงาน">
+      {NAV.filter((n) => n.ready).map(({ key, label, icon: Icon }) => (
+        <button key={key} type="button" onClick={() => onSelect(key)} aria-current={active === key ? "page" : undefined}
+          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-[13px] text-muted-foreground aria-[current=page]:bg-card aria-[current=page]:font-semibold aria-[current=page]:text-strong aria-[current=page]:shadow-[inset_0_0_0_1px_var(--line)]">
+          <Icon className="size-4" />{label}
+        </button>
+      ))}
+    </nav>
+  );
+}

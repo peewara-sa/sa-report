@@ -1,0 +1,153 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* dark: ใช้ตาม data-theme บน <html> (ตั้งโดย useTheme: ตามระบบ หรือที่ผู้ใช้เลือก) */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* =====================================================================
+   PALETTE — ยกมาจาก styles.css เวอร์ชันเดิม ("instrument panel" light/dark)
+   ===================================================================== */
+:root {
+  color-scheme: light;
+  --bg: #f1f2f0;
+  --bg-surface: #f7f8f6;
+  --bg-surface-elevated: #ffffff;
+  --bg-card: #ffffff;
+  --bg-input: #ffffff;
+  --bg-hover: #eef0ee;
+  --line: #dce0dd;
+  --line-subtle: #e7eae7;
+  --line-strong: #b9c0bd;
+  --text: #26313b;
+  --text-strong: #121b24;
+  --muted: #5a6670;
+  --subtle: #87919a;
+  --accent: #1f5f8b;
+  --accent-hover: #184e74;
+  --accent-soft: rgba(31, 95, 139, 0.1);
+  --on-accent: #ffffff;
+  --green: #2f8f5b;
+  --amber: #c98a1b;
+  --red: #c8423b;
+  --red-text: #a3322c;
+  --blue: #3d74b8;
+  --radius: 10px;
+
+  /* ===== CHART COLORS — แก้สีของ chart ทั้งหมดที่นี่ที่เดียว (ค่าเดียวกับเวอร์ชันเดิม) ===== */
+  /* สถานะ: Okabe-Ito (ใช้ค่าเดียวกันทั้ง light/dark) */
+  --c-status-done: #009E73;
+  --c-status-progress: #0072B2;
+  --c-status-todo: #999999;
+  --c-status-blocked: #D55E00;
+  --c-status-other: #CC79A7;
+  /* Sprint */
+  --c-sprint-current: #2368a8;
+  --c-sprint-carry: #b77a12;
+  --c-unassigned: #d5dad7;
+  --c-primary: #7b8790;
+  /* หมวดหมู่ 16 สี (ห้ามสลับลำดับ ผ่าน CVD validator แล้ว) */
+  --c-cat-1: #257de0; --c-cat-2: #f47230; --c-cat-3: #00b894; --c-cat-4: #f2a600;
+  --c-cat-5: #ee7fac; --c-cat-6: #008a17; --c-cat-7: #6a4ce2; --c-cat-8: #ec4647;
+  --c-cat-9: #a03030; --c-cat-10: #195598; --c-cat-11: #007d65; --c-cat-12: #a64e21;
+  --c-cat-13: #a25675; --c-cat-14: #a57100; --c-cat-15: #48349a; --c-cat-16: #005e10;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12161a; --bg-surface: #161b20; --bg-surface-elevated: #1c2228; --bg-card: #1a2026;
+  --bg-input: #141a1f; --bg-hover: #222a31;
+  --line: #29323a; --line-subtle: #222a31; --line-strong: #3d4852;
+  --text: #dfe4e8; --text-strong: #f4f6f8; --muted: #98a3ad; --subtle: #6f7a84;
+  --accent: #6aa3cf; --accent-hover: #86b6dc; --accent-soft: rgba(106, 163, 207, 0.14);
+  --on-accent: #0f1418;
+  --green: #52b07c; --amber: #dba64a; --red: #e0675f; --red-text: #f2a29c; --blue: #6c9bd6;
+
+  --c-sprint-current: #5aa2e6; --c-sprint-carry: #c08a2a; --c-unassigned: #3d4852;
+  --c-primary: #8a959e;
+  --c-cat-1: #338ced; --c-cat-2: #e76624; --c-cat-3: #00a888; --c-cat-4: #d28e05;
+  --c-cat-5: #e24d8b; --c-cat-6: #0aac23; --c-cat-7: #9887ef; --c-cat-8: #eb6263;
+  --c-cat-9: #f39e9e; --c-cat-10: #81b8f4; --c-cat-11: #61c9b5; --c-cat-12: #f0a077;
+  --c-cat-13: #ed91b7; --c-cat-14: #e3b964; --c-cat-15: #bfb5f5; --c-cat-16: #67cc77;
+}
+
+/* ===== ชื่อสีแบบ shadcn/ui → ชี้ไปที่ palette ด้านบน ===== */
+:root {
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--bg-card);
+  --card-foreground: var(--text);
+  --popover: var(--bg-surface-elevated);
+  --popover-foreground: var(--text);
+  --primary: var(--accent);
+  --primary-foreground: var(--on-accent);
+  --secondary: var(--bg-hover);
+  --secondary-foreground: var(--text-strong);
+  --muted-foreground: var(--muted);
+  --accent-bg: var(--bg-hover);
+  --destructive: var(--red);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: var(--accent);
+}
+
+@theme inline {
+  --font-sans: "Anuphan", "IBM Plex Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+  --font-num: "Chakra Petch", "Anuphan", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--bg-hover);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent-bg);
+  --color-accent-foreground: var(--text-strong);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* ชื่อเฉพาะของแอป */
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-surface-elevated);
+  --color-hover: var(--bg-hover);
+  --color-line: var(--line);
+  --color-line-subtle: var(--line-subtle);
+  --color-line-strong: var(--line-strong);
+  --color-strong: var(--text-strong);
+  --color-subtle: var(--subtle);
+  --color-brand: var(--accent);
+  --color-brand-soft: var(--accent-soft);
+  --color-done: var(--c-status-done);
+  --color-progress: var(--c-status-progress);
+  --color-blocked: var(--c-status-blocked);
+  --color-carry: var(--c-sprint-carry);
+  --color-unassigned: var(--c-unassigned);
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: var(--radius);
+  --radius-xl: 14px;
+}
+
+@layer base {
+  * { @apply border-border; }
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-size: 14.5px;
+    line-height: 1.5;
+    min-width: 320px;
+  }
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+}
+
+/* ตัวเลขใน chart/ตาราง ให้กว้างเท่ากัน */
+.tabular { font-variant-numeric: tabular-nums; }
