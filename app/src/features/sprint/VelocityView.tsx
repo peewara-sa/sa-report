@@ -6,6 +6,8 @@ import { escapeHtml, formatNumber, formatPercent, percent } from "@/lib/format";
 import { sprintVelocity } from "@/lib/metrics";
 import type { SprintSeries } from "@/lib/sprint";
 import { cn } from "@/lib/utils";
+import { useSort } from "@/lib/sort";
+import { SortTh } from "@/components/ui/sort-header";
 
 const COMMITTED = "var(--c-unassigned)";
 const COMPLETED = "var(--c-status-done)";
@@ -23,6 +25,13 @@ export function VelocityView({ series }: { series: SprintSeries }) {
   const unit = v.usesPoints ? "Story Point" : "Story";
   const last = [...v.rows].reverse().find((r) => !r.ongoing);
   const st = STABILITY[v.stability];
+  const sort = useSort(v.rows, {
+    num: { value: (r) => r.num },
+    committed: { value: (r) => r.committed },
+    completed: { value: (r) => r.completed },
+    count: { value: (r) => r.completedCount },
+    pct: { value: (r) => (r.committed ? r.completed / r.committed : null) },
+  });
 
   const { ref } = useEChart((t) => ({
     animationDuration: 300,
@@ -106,15 +115,15 @@ export function VelocityView({ series }: { series: SprintSeries }) {
           <table className="w-full border-collapse text-[13.5px]">
             <thead className="sticky top-0 bg-surface">
               <tr className="border-b text-left text-[12px] text-muted-foreground">
-                <th className="py-2.5 pr-3 pl-5 font-semibold">Sprint</th>
-                <th className="px-3 text-right font-semibold">รับเข้า ({unit})</th>
-                <th className="px-3 text-right font-semibold">ปิด Done ได้ ({unit})</th>
-                <th className="px-3 text-right font-semibold">Story ที่ปิดได้</th>
-                <th className="pr-5 pl-3 text-right font-semibold">% ปิดได้</th>
+                <SortTh k="num" sort={sort} className="py-2.5 pr-3 pl-5 font-semibold">Sprint</SortTh>
+                <SortTh k="committed" sort={sort} align="right" className="px-3 text-right font-semibold">{`รับเข้า (${unit})`}</SortTh>
+                <SortTh k="completed" sort={sort} align="right" className="px-3 text-right font-semibold">{`ปิด Done ได้ (${unit})`}</SortTh>
+                <SortTh k="count" sort={sort} align="right" className="px-3 text-right font-semibold">Story ที่ปิดได้</SortTh>
+                <SortTh k="pct" sort={sort} align="right" className="pr-5 pl-3 text-right font-semibold">% ปิดได้</SortTh>
               </tr>
             </thead>
             <tbody>
-              {v.rows.map((r) => (
+              {sort.sorted.map((r) => (
                 <tr key={r.num} className="border-b border-line-subtle">
                   <td className="py-2 pr-3 pl-5 font-semibold text-strong">Sprint {r.num}{r.ongoing && <span className="ml-2 rounded border px-1.5 text-[11px] font-normal text-subtle">ยังไม่จบ</span>}</td>
                   <td className="px-3 text-right tabular">{oneDec.format(r.committed)}</td>

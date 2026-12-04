@@ -44,7 +44,7 @@ export function BrTab({ a, onToast }: { a: Analysis; onToast: (m: string) => voi
           <RecommendationList items={rec.done} emptyText="ไม่พบ Business Requirement ที่ควรเปลี่ยนเป็น Done" />
         </Panel>
       </div>
-      <QualityTable kind="br" quality={a.brQuality} rules={BR_QUALITY_RULES} onToast={onToast} index={a.issueIndex} showEpic={false} showCr={false} />
+      <QualityTable kind="br" quality={a.brQuality} rules={BR_QUALITY_RULES} onToast={onToast} index={a.issueIndex} showEpic={false} showCr={false} hasEpic={a.hasEpic} />
     </div>
   );
 }

@@ -9,6 +9,8 @@ import { Legend, Panel, PanelHead } from "@/components/report/Panel";
 import { SprintFlowChart } from "./SprintFlowChart";
 import { CrChips, EpicChip, crText, epicText } from "@/components/report/IssueRefs";
 import type { IssueIndex } from "@/lib/analysis";
+import { statusSortValue, useSort, type SortSpec } from "@/lib/sort";
+import { SortTh } from "@/components/ui/sort-header";
 
 export interface RefCols { index: IssueIndex; showEpic: boolean; showCr: boolean }
 
@@ -115,7 +117,22 @@ export function MovesView({ series, query, setQuery, filter, setFilter, focus, s
   );
 }
 
-function JourneyTable({ rows, allNums, refs }: { rows: Journey[]; allNums: number[]; refs: RefCols }) {
+const JOURNEY_SORT = (refs: RefCols): SortSpec<Journey> => ({
+  key: { value: (j) => j.story.displayId, kind: "key" },
+  summary: { value: (j) => j.story.summary },
+  epic: { value: (j) => epicText(refs.index, j.story.epicLink) },
+  cr: { value: (j) => j.story.changeRequests.join(" "), kind: "key" },
+  path: { value: (j) => j.nums[0] * 1000 + j.nums.length },
+  start: { value: (j) => j.nums[0] },
+  done: { value: (j) => (j.done ? j.nums[j.nums.length - 1] : null) },
+  count: { value: (j) => j.nums.length },
+  status: { value: (j) => statusSortValue(j.story.status) },
+  sp: { value: (j) => { const n = Number(j.story.storyPoints); return Number.isFinite(n) && j.story.storyPoints !== "" ? n : null; } },
+});
+
+function JourneyTable({ rows: input, allNums, refs }: { rows: Journey[]; allNums: number[]; refs: RefCols }) {
+  const sort = useSort(input, JOURNEY_SORT(refs));
+  const rows = sort.sorted;
   if (!rows.length) return <div className="border-t px-6 py-10 text-center text-[13px] text-muted-foreground">ไม่พบ User Story ตามตัวกรอง</div>;
   const th = "px-3 py-2.5 text-left text-[12px] font-semibold text-muted-foreground whitespace-nowrap";
   return (
@@ -123,16 +140,16 @@ function JourneyTable({ rows, allNums, refs }: { rows: Journey[]; allNums: numbe
       <table className="w-full border-collapse text-[13.5px]">
         <thead className="sticky top-0 z-[1] bg-surface">
           <tr className="border-b">
-            <th className={cn(th, "pl-5")}>User Story</th>
-            <th className={th}>Summary</th>
-            {refs.showEpic && <th className={th}>Epic</th>}
-            {refs.showCr && <th className={cn(th, "whitespace-normal")}>Change Request</th>}
-            <th className={th}>เส้นทาง Sprint</th>
-            <th className={th}>เริ่ม</th>
-            <th className={th}>Done ที่</th>
-            <th className={cn(th, "text-right whitespace-normal")}>จำนวน Sprint</th>
-            <th className={th}>สถานะ</th>
-            <th className={cn(th, "pr-5 text-right whitespace-normal")}>Story Point</th>
+            <SortTh k="key" sort={sort} className={cn(th, "pl-5")}>User Story</SortTh>
+            <SortTh k="summary" sort={sort} className={th}>Summary</SortTh>
+            {refs.showEpic && <SortTh k="epic" sort={sort} className={th}>Epic</SortTh>}
+            {refs.showCr && <SortTh k="cr" sort={sort} className={cn(th, "whitespace-normal")}>Change Request</SortTh>}
+            <SortTh k="path" sort={sort} className={th}>เส้นทาง Sprint</SortTh>
+            <SortTh k="start" sort={sort} className={th}>เริ่ม</SortTh>
+            <SortTh k="done" sort={sort} className={th}>Done ที่</SortTh>
+            <SortTh k="count" sort={sort} align="right" className={cn(th, "text-right whitespace-normal")}>จำนวน Sprint</SortTh>
+            <SortTh k="status" sort={sort} className={th}>สถานะ</SortTh>
+            <SortTh k="sp" sort={sort} align="right" className={cn(th, "pr-5 text-right whitespace-normal")}>Story Point</SortTh>
           </tr>
         </thead>
         <tbody>

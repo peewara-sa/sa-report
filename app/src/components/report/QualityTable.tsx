@@ -1,10 +1,13 @@
 import { useState } from "react";
-import { Download, Search } from "lucide-react";
+import { Braces, Download, Search } from "lucide-react";
+import { JqlDialog } from "./JqlDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { qualityLabel, type IssueIndex, type PrioritySuggestion, type QualityCode, type QualityResult } from "@/lib/analysis";
 import { Lightbulb } from "lucide-react";
+import { priorityRank, statusSortValue, useSort, type SortSpec } from "@/lib/sort";
+import { SortTh } from "@/components/ui/sort-header";
 import { dateStamp, downloadCsv } from "@/lib/csvExport";
 import type { Issue } from "@/lib/dataset";
 import { formatNumber } from "@/lib/format";
@@ -16,8 +19,9 @@ import { Panel, PanelHead } from "./Panel";
 const suggestionOf = (r: Issue) => (r as Issue & { suggestedPriority?: PrioritySuggestion }).suggestedPriority;
 const PRIORITY_TONE: Record<string, string> = { High: "var(--red)", Medium: "var(--amber)", Low: "var(--blue)" };
 
-export function QualityTable<T extends Issue>({ kind, quality, rules, onToast, index, showEpic, showCr }: {
+export function QualityTable<T extends Issue>({ kind, quality, rules, onToast, index, showEpic, showCr, hasEpic = false }: {
   kind: "story" | "br";
+  hasEpic?: boolean;
   index: IssueIndex;
   showEpic: boolean;
   showCr: boolean;
@@ -27,13 +31,26 @@ export function QualityTable<T extends Issue>({ kind, quality, rules, onToast, i
 }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | QualityCode>("all");
+  const [jqlOpen, setJqlOpen] = useState(false);
   const unit = kind === "story" ? "User Story" : "Business Requirement";
   const showSuggest = kind === "story" && quality.items.some((r) => suggestionOf(r));
   const q = query.trim().toLocaleLowerCase("th");
-  const rows = quality.items
+  const filtered = quality.items
     .filter((r) => filter === "all" || r.qualityIssues.includes(filter))
     .filter((r) => !q || [r.id, r.summary, r.status, ...r.qualityIssues.map(qualityLabel), showEpic ? epicText(index, r.epicLink) : "", showCr ? crText(index, r.changeRequests) : ""].join(" ").toLocaleLowerCase("th").includes(q))
     .sort((a, b) => b.qualityIssues.length - a.qualityIssues.length || a.id.localeCompare(b.id, "en"));
+  type Row = (typeof filtered)[number];
+  const spec: SortSpec<Row> = {
+    key: { value: (r) => r.displayId, kind: "key" },
+    summary: { value: (r) => r.summary },
+    status: { value: (r) => statusSortValue(r.status) },
+    missing: { value: (r) => r.qualityIssues.length },
+    suggest: { value: (r) => { const sg = suggestionOf(r); return sg ? priorityRank(sg.level) : null; } },
+    epic: { value: (r) => epicText(index, r.epicLink) },
+    cr: { value: (r) => r.changeRequests.join(" "), kind: "key" },
+  };
+  const sort = useSort(filtered, spec);
+  const rows = sort.sorted;
 
   const sub = quality.missingColumns.length
     ? `ไม่พบคอลัมน์ ${quality.missingColumns.join(", ")} จึงถือว่า ${unit} ทุกเรื่องขาดข้อมูลดังกล่าว`
@@ -76,7 +93,9 @@ export function QualityTable<T extends Issue>({ kind, quality, rules, onToast, i
               {rules.map((r) => <SelectItem key={r.code} value={r.code}>{r.label}</SelectItem>)}
             </SelectContent>
           </Select>
+          <Button variant="outline" onClick={() => setJqlOpen(true)} disabled={!quality.items.length} title="สร้าง JQL สำหรับเปิดรายการใน Jira"><Braces />สร้าง JQL</Button>
           <Button variant="outline" onClick={exportCsv}><Download />ดาวน์โหลดรายการ</Button>
+          <JqlDialog open={jqlOpen} onOpenChange={setJqlOpen} kind={kind} items={quality.items} rules={rules} index={index} hasEpic={hasEpic} initialMissing={filter} />
         </div>
       </div>
       {rows.length ? (
@@ -84,11 +103,13 @@ export function QualityTable<T extends Issue>({ kind, quality, rules, onToast, i
           <table className="w-full border-collapse text-[13.5px]">
             <thead className="sticky top-0 z-[1] bg-surface">
               <tr className="border-b">
-                <th className={`${th} pl-5`}>{unit}</th><th className={th}>Summary</th><th className={th}>สถานะ</th>
-                <th className={th}>ข้อมูลที่ขาด</th>
-                {showSuggest && <th className={`${th} ${showEpic || showCr ? "" : "pr-5"}`}>Priority ที่แนะนำ</th>}
-                {showEpic && <th className={th}>Epic</th>}
-                {showCr && <th className={`${th} pr-5`}>Change Request</th>}
+                <SortTh k="key" sort={sort} className={`${th} pl-5`}>{unit}</SortTh>
+                <SortTh k="summary" sort={sort} className={th}>Summary</SortTh>
+                <SortTh k="status" sort={sort} className={th}>สถานะ</SortTh>
+                <SortTh k="missing" sort={sort} className={th}>ข้อมูลที่ขาด</SortTh>
+                {showSuggest && <SortTh k="suggest" sort={sort} className={`${th} ${showEpic || showCr ? "" : "pr-5"}`}>Priority ที่แนะนำ</SortTh>}
+                {showEpic && <SortTh k="epic" sort={sort} className={th}>Epic</SortTh>}
+                {showCr && <SortTh k="cr" sort={sort} className={`${th} pr-5`}>Change Request</SortTh>}
               </tr>
             </thead>
             <tbody>
