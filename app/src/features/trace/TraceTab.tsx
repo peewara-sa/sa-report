@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import {
   AlertTriangle, BookOpen, ChevronDown, ChevronUp, ChevronsDown, ChevronsUp, ChevronsDownUp, ChevronsUpDown,
-  ClipboardList, Equal, FileDiff, Layers, Link2Off, Minus, Search,
+  ClipboardList, Equal, Eye, EyeOff, FileDiff, Layers, Link2Off, Minus, Search,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,7 +22,9 @@ const ORPHAN_KEY = "__orphans__";
 const NO_EPIC = "__none__";
 const byKey = (x: Issue, y: Issue) => x.displayId.localeCompare(y.displayId, "en", { numeric: true });
 
-interface Refs { index: IssueIndex; showEpic: boolean; showCr: boolean }
+interface Refs { index: IssueIndex; showEpic: boolean; showCr: boolean; laneEpic: boolean; laneBr: boolean; laneCr: boolean }
+type LaneKey = "epic" | "br" | "cr";
+const LANES_KEY = "saReport.traceLanes";
 interface Row { key: string; br: Issue | null; stories: Story[]; epic: string; crs: string[] }
 interface Group { key: string; epic: string | null; rows: Row[] }
 
@@ -32,7 +34,20 @@ export function TraceTab({ a }: { a: Analysis }) {
   const [epic, setEpic] = useState<string>("all");
   // บอร์ดใหญ่ (> 300 Story) ย่อทุกแถวไว้ก่อน เหมือนเดิม
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set(a.stories.length > 300 ? a.brs.map((b) => b.id) : []));
-  const refs: Refs = { index: a.issueIndex, showEpic: a.hasEpic, showCr: a.hasCr };
+  // เลนที่เปิดอยู่ (จำไว้ใน localStorage) · เลน User Story เปิดเสมอ
+  const [shown, setShown] = useState<Record<LaneKey, boolean>>(() => {
+    try { return { epic: true, br: true, cr: true, ...JSON.parse(localStorage.getItem(LANES_KEY) || "{}") }; }
+    catch { return { epic: true, br: true, cr: true }; }
+  });
+  const toggleLane = (k: LaneKey) => setShown((prev) => {
+    const next = { ...prev, [k]: !prev[k] };
+    try { localStorage.setItem(LANES_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+    return next;
+  });
+  const refs: Refs = {
+    index: a.issueIndex, showEpic: a.hasEpic, showCr: a.hasCr,
+    laneEpic: a.hasEpic && shown.epic, laneBr: shown.br, laneCr: a.hasCr && shown.cr,
+  };
 
   const storiesByBr = useMemo(() => {
     const m = new Map<string, Story[]>(a.brs.map((b) => [b.id, []]));
@@ -81,7 +96,7 @@ export function TraceTab({ a }: { a: Analysis }) {
   }
   // จัดกลุ่ม BR ตาม Epic (lane ซ้ายสุด) · ไม่ระบุ Epic ไว้ท้าย · Story ที่ไม่ผูก BR เป็นกลุ่มสุดท้าย
   const groups: Group[] = [];
-  if (refs.showEpic) {
+  if (refs.laneEpic) {
     const map = new Map<string, Row[]>();
     rows.filter((r) => r.br).forEach((r) => { if (!map.has(r.epic)) map.set(r.epic, []); map.get(r.epic)!.push(r); });
     const label = (k: string) => (epicName(a.issueIndex, k) || k).toLocaleLowerCase("th");
@@ -95,9 +110,14 @@ export function TraceTab({ a }: { a: Analysis }) {
   const crCount = new Set(rows.flatMap((r) => r.crs)).size;
   const epicCount = groups.filter((g) => g.epic).length;
   // ความกว้าง lane: Epic | BR | User Story | CR (ซ่อน lane ที่ไฟล์ไม่มีข้อมูล)
-  const inner = `minmax(240px,300px) minmax(0,1fr)${refs.showCr ? " minmax(180px,230px)" : ""}`;
-  const lanes = { "--outer": refs.showEpic ? "minmax(170px,200px) minmax(0,1fr)" : "minmax(0,1fr)", "--inner": inner,
-    "--head": `${refs.showEpic ? "minmax(170px,200px) " : ""}${inner}` } as React.CSSProperties;
+  const inner = `${refs.laneBr ? "minmax(240px,300px) " : ""}minmax(0,1fr)${refs.laneCr ? " minmax(180px,230px)" : ""}`;
+  const laneCols = { "--outer": refs.laneEpic ? "minmax(170px,200px) minmax(0,1fr)" : "minmax(0,1fr)", "--inner": inner,
+    "--head": `${refs.laneEpic ? "minmax(170px,200px) " : ""}${inner}` } as React.CSSProperties;
+  const laneOptions = ([
+    { k: "epic", label: "Epic", available: a.hasEpic },
+    { k: "br", label: "Business Requirement", available: true },
+    { k: "cr", label: "Change Request", available: a.hasCr },
+  ] as const).filter((l) => l.available);
 
   const shownBr = rows.filter((r) => r.br).length;
   const shownStories = rows.reduce((t, r) => t + r.stories.length, 0);
@@ -152,16 +172,30 @@ export function TraceTab({ a }: { a: Analysis }) {
         </Select>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border bg-surface" role="region" aria-label="Traceability board" style={lanes}>
+      <div className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-muted-foreground" role="group" aria-label="เลือกเลนที่จะแสดง">
+        <span className="mr-1">แสดงเลน</span>
+        {laneOptions.map((l) => (
+          <button key={l.k} type="button" onClick={() => toggleLane(l.k)} aria-pressed={shown[l.k]}
+            className={cn("inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 transition",
+              shown[l.k] ? "border-primary bg-brand-soft font-medium text-primary" : "text-muted-foreground hover:bg-hover hover:text-strong")}>
+            {shown[l.k] ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}{l.label}
+          </button>
+        ))}
+        <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-dashed px-2.5 text-subtle" title="เลน User Story แสดงเสมอ">
+          <Eye className="size-3.5" />User Story
+        </span>
+      </div>
+
+      <div className="overflow-x-auto rounded-lg border bg-surface" role="region" aria-label="Traceability board" style={laneCols}>
         <div className="hidden grid-cols-(--head) md:min-w-[900px] border-b bg-card md:grid" aria-hidden>
-          {refs.showEpic && <LaneTitle icon={<Layers className="size-4" />} label="Epic" count={epicCount} className="border-r" />}
-          <LaneTitle icon={<ClipboardList className="size-4" />} label="Business Requirement" count={shownBr} className="border-r" />
-          <LaneTitle icon={<BookOpen className="size-4" />} label="User Story" count={shownStories} className={refs.showCr ? "border-r" : ""} />
-          {refs.showCr && <LaneTitle icon={<FileDiff className="size-4" />} label="Change Request" count={crCount} />}
+          {refs.laneEpic && <LaneTitle icon={<Layers className="size-4" />} label="Epic" count={epicCount} className="border-r" />}
+          {refs.laneBr && <LaneTitle icon={<ClipboardList className="size-4" />} label="Business Requirement" count={shownBr} className="border-r" />}
+          <LaneTitle icon={<BookOpen className="size-4" />} label="User Story" count={shownStories} className={refs.laneCr ? "border-r" : ""} />
+          {refs.laneCr && <LaneTitle icon={<FileDiff className="size-4" />} label="Change Request" count={crCount} />}
         </div>
         {rows.length ? groups.map((g) => (
           <div key={g.key} className="grid grid-cols-1 border-t md:min-w-[900px] first:border-t-0 md:grid-cols-(--outer)">
-            {refs.showEpic && (
+            {refs.laneEpic && (
               <div className="min-w-0 border-b bg-card p-2.5 md:border-r md:border-b-0">
                 <div>
                   {g.epic === null ? <span className="block px-1 py-2 text-[12.5px] text-subtle">—</span>
@@ -204,13 +238,13 @@ function TraceRow({ row, collapsed, onToggle, refs }: { row: Row; collapsed: boo
   const Chevron = ChevronDown;
   return (
     <div className="grid grid-cols-1 border-t first:border-t-0 md:grid-cols-(--inner)">
-      <div className="min-w-0 border-b bg-card p-2.5 md:border-r md:border-b-0">
-        {br ? <TraceCard item={br} refs={refs} hideEpic={refs.showEpic} /> : (
+      {refs.laneBr && <div className="min-w-0 border-b bg-card p-2.5 md:border-r md:border-b-0">
+        {br ? <TraceCard item={br} refs={refs} hideEpic={refs.laneEpic} /> : (
           <div className="flex items-center gap-2 rounded-md border border-dashed border-[color-mix(in_srgb,var(--red)_45%,var(--line))] px-3 py-2.5 text-[13px] font-semibold text-[var(--red-text)]">
             <Link2Off className="size-4" />ไม่ผูกกับ Business Requirement
           </div>
         )}
-      </div>
+      </div>}
       <div className="min-w-0 p-2.5">
         <button type="button" onClick={onToggle} aria-expanded={!collapsed} aria-controls={bodyId}
           className="mb-2 flex w-full cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-[12.5px] font-semibold text-muted-foreground hover:bg-hover hover:text-strong">
@@ -237,7 +271,7 @@ function TraceRow({ row, collapsed, onToggle, refs }: { row: Row; collapsed: boo
               <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-2">
                 {stories.map((s) => (
                   <TraceCard key={s.id} item={s} refs={refs} multi={s.valid.length > 1 ? s.valid.length : 0}
-                    hideEpic={refs.showEpic && (!br || s.epicLink === row.epic)} />
+                    hideEpic={refs.laneEpic && (!br || s.epicLink === row.epic)} />
                 ))}
               </div>
             ) : (
@@ -248,7 +282,7 @@ function TraceRow({ row, collapsed, onToggle, refs }: { row: Row; collapsed: boo
           </div>
         )}
       </div>
-      {refs.showCr && (
+      {refs.laneCr && (
         <div className="min-w-0 border-t p-2.5 md:border-t-0 md:border-l">
           {row.crs.length ? (
             <div className="flex flex-col gap-2">

@@ -28,6 +28,10 @@ export default function App() {
     window.scrollTo({ top: 0 });
   };
   const meta = NAV.find((n) => n.key === tab)!;
+  const mainRef = useRef<HTMLElement>(null);
+  const projectLabel = store.projects.length > 1
+    ? (store.projectFilter === "all" ? "ทุกโปรเจค" : store.projects.find((p) => p.id === store.projectFilter)?.name || store.projectFilter)
+    : store.projects[0]?.name || "";
 
   // toast เล็ก ๆ มุมล่าง
   const [toast, setToast] = useState<string | null>(null);
@@ -51,9 +55,24 @@ export default function App() {
     <div className="flex min-h-dvh">
       <Sidebar active={tab} onSelect={setTab} theme={pref} onTheme={setPref} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <Header store={store} tab={tab} onToast={showToast} />
+        <Header store={store} tab={tab} onToast={showToast} mainRef={mainRef} />
         <MobileNav active={tab} onSelect={setTab} />
-        <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 md:px-7">{content}</main>
+        <main id="main" ref={mainRef} className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 md:px-7">
+          {store.dataset && (
+            // หัวรายงาน: แสดงเฉพาะตอน Export รูป / พิมพ์ PDF
+            <div className="report-meta mb-4 hidden flex-wrap items-end justify-between gap-2 border-b pb-3">
+              <div>
+                <div className="text-[12px] font-semibold tracking-wide text-muted-foreground uppercase">Requirement Report</div>
+                <div className="text-[20px] font-semibold text-strong">{meta.label}{projectLabel && ` · ${projectLabel}`}</div>
+              </div>
+              <div className="text-right text-[12px] text-muted-foreground">
+                <div>ไฟล์ {store.dataset.fileName}</div>
+                <div>ออกรายงานเมื่อ {new Date().toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" })}</div>
+              </div>
+            </div>
+          )}
+          {content}
+        </main>
       </div>
       {toast && (
         <div role="status" className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-strong px-4 py-2.5 text-[13px] text-[var(--bg-card)] shadow-lg">{toast}</div>

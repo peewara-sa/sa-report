@@ -151,3 +151,16 @@
 
 /* ตัวเลขใน chart/ตาราง ให้กว้างเท่ากัน */
 .tabular { font-variant-numeric: tabular-nums; }
+
+/* ===== Export รายงาน (PNG) และพิมพ์ / PDF ===== */
+html[data-exporting] .report-meta { display: flex; }
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  html, body { background: var(--bg-card) !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  aside, header, nav, [data-no-export], [role="status"] { display: none !important; }
+  main { max-width: none !important; padding: 0 !important; }
+  .report-meta { display: flex !important; }
+  article, section { break-inside: avoid; }
+  .overflow-auto, .overflow-y-auto { max-height: none !important; overflow: visible !important; }
+}
