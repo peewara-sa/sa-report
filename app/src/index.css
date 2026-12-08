@@ -171,3 +171,4 @@ html[data-picking] main article[data-pick-hover] { outline-color: var(--accent);
 html[data-picking] main article * { pointer-events: none; }
 html[data-capturing] main * { scrollbar-width: none; }
 html[data-capturing] main *::-webkit-scrollbar { display: none; }
+html[data-picking] .back-to-top { display: none; }
