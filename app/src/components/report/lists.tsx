@@ -1,4 +1,5 @@
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { CountUp } from "@/components/ui/count-up";
 import type { BrWithStories } from "@/lib/analysis";
 import { statusSummary } from "@/lib/analysis";
 import type { Issue } from "@/lib/dataset";
@@ -18,7 +19,7 @@ export function UnlinkedKpi({ title, items, total, totalLabel, emptyText }: { ti
         {clear ? <i className="size-2 rounded-full bg-[var(--green)]" /> : <AlertTriangle className="size-4 shrink-0 text-[var(--red)]" aria-hidden />}{title}
       </span>
       <div className="flex items-baseline gap-2">
-        <strong className={cn("font-num text-[52px] leading-none font-semibold tabular", clear ? "text-[var(--green)]" : "text-[var(--red-text)]")}>{formatNumber(items.length)}</strong>
+        <strong className={cn("font-num text-[52px] leading-none font-semibold tabular", clear ? "text-[var(--green)]" : "text-[var(--red-text)]")}><CountUp text={formatNumber(items.length)} /></strong>
         <span className="text-[13px] text-subtle">รายการ</span>
       </div>
       <span className={cn("text-[12.5px]", clear ? "text-[var(--green)]" : "font-medium text-[var(--red-text)]")}>{formatPercent(percent(items.length, total))} ของ {totalLabel} ทั้งหมด</span>

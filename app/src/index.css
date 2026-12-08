@@ -172,3 +172,29 @@ html[data-picking] main article * { pointer-events: none; }
 html[data-capturing] main * { scrollbar-width: none; }
 html[data-capturing] main *::-webkit-scrollbar { display: none; }
 html[data-picking] .back-to-top { display: none; }
+
+/* ===== Micro-interactions (เฉพาะผู้ที่ไม่ได้ตั้งค่าลดการเคลื่อนไหว) ===== */
+@media (prefers-reduced-motion: no-preference) {
+  /* การ์ด: เงาบาง ๆ ตอนชี้ · การ์ดที่ไม่มีตารางลอยขึ้น 1px */
+  main article { transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease; }
+  main article:hover { box-shadow: 0 6px 18px rgba(16, 24, 32, .06); }
+  main article:not(:has(table)):hover { transform: translateY(-1px); }
+  [data-theme="dark"] main article:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+
+  /* ไอคอนในปุ่ม: ขยับเล็กน้อยตามความหมาย */
+  header button svg, aside button svg, .back-to-top svg { transition: transform .2s ease; }
+  header button[aria-label="Export รายงาน"]:hover svg { transform: translateY(1.5px); }
+  header button[aria-label="ล้างข้อมูลทั้งหมดและเริ่มใหม่"]:hover svg { transform: rotate(-60deg); }
+  header button[aria-label="ตั้งค่าคอลัมน์"]:hover svg { transform: scale(1.12); }
+  aside nav button:not(:disabled):hover svg { transform: scale(1.12); }
+  aside [aria-label="เลือกธีม"] button:hover svg { transform: rotate(25deg); }
+  aside button[aria-expanded]:hover svg { transform: scale(1.12); }
+  .back-to-top:hover svg { transform: translateY(-2px); }
+
+  /* เนื้อหาค่อย ๆ ขึ้นตอนเปลี่ยนแท็บ / แท็บย่อย */
+  @keyframes rr-fade-up { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  main > *, main [role="tabpanel"][data-state="active"] { animation: rr-fade-up .25s ease both; }
+}
+/* ตอนเลือกการ์ด / ถ่ายรูป: ไม่ให้เงาหรือการขยับติดไป */
+html[data-picking] main article:hover, html[data-capturing] main article { transform: none !important; box-shadow: none !important; }
+html[data-capturing] main > *, html[data-capturing] main [role="tabpanel"] { animation: none !important; }
