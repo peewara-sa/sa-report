@@ -27,6 +27,7 @@
   nav.toc a { display: block; padding: 5px 10px; border-radius: 6px; color: var(--muted); text-decoration: none; font-size: 14px; }
   nav.toc a::before { content: counter(s) ". "; color: var(--subtle); }
   nav.toc a:hover { background: #e8eae8; color: var(--strong); }
+  main a { color: var(--accent); }
   main { padding: 36px 48px 80px; min-width: 0; }
   header.hero { margin-bottom: 28px; }
   header.hero h1 { margin: 0; font-size: 28px; color: var(--strong); line-height: 1.3; }
@@ -107,10 +108,7 @@
     <section id="start">
       <h2><span class="no">1</span>เริ่มต้นใช้งาน</h2>
       <p class="lead">ไม่ต้องติดตั้งโปรแกรม เปิดผ่าน Browser ได้เลย (แนะนำ Chrome, Edge หรือ Safari เวอร์ชันล่าสุด)</p>
-      <ul>
-        <li><b>เปิดผ่านเว็บ:</b> เข้าลิงก์เว็บของทีม (Vercel) ที่ได้รับ</li>
-        <li><b>เปิดจากเครื่อง:</b> ดับเบิลคลิกไฟล์ <code>app/dist/index.html</code> ในโฟลเดอร์ <code>requirement-report</code></li>
-      </ul>
+      <p>เข้าใช้งานผ่านลิงก์ <a href="https://sa-team.vercel.app/" target="_blank" rel="noopener noreferrer"><b>https://sa-team.vercel.app/</b></a></p>
       <div class="tip"><b>ข้อมูลอยู่ในเครื่องของเราเท่านั้น</b> ไฟล์ CSV ที่อัปโหลดจะถูกอ่านและวิเคราะห์ใน Browser ไม่ได้ส่งขึ้น Server ใด ๆ กด Refresh ข้อมูลยังอยู่ แต่ปิดแท็บแล้วข้อมูลจะหายไป</div>
       <h3>ขั้นตอนโดยรวม</h3>
       <ol class="steps">
@@ -219,7 +217,7 @@
       <figure><img src="images/09-br-recommend.png" alt="คำแนะนำสถานะ" loading="lazy" /></figure>
       <table>
         <tr><th style="width:280px">การ์ด</th><th>เงื่อนไข</th></tr>
-        <tr><td>Business Requirement ที่สถานะควรเป็น In Progress</td><td>มี User Story แล้ว แต่ User Story ยังไม่เป็น Done และ Business Requirement ยังไม่ใช่ In Progress</td></tr>
+        <tr><td>Business Requirement ที่สถานะควรเป็น In Progress</td><td>Business Requirement ยังเป็น To Do / Open (ยังไม่เริ่ม) แต่ผูกกับ User Story แล้วอย่างน้อย 1 เรื่อง ไม่ว่า Story จะเป็น Open, In Progress หรือ Resolved · ถ้า Story เป็น Done ครบทุกเรื่องแล้ว จะไปอยู่การ์ด "ควรเป็น Done" แทน · Business Requirement ที่เป็น In Progress หรือ Done อยู่แล้วจะไม่ถูกนับ</td></tr>
         <tr><td>Business Requirement ที่สถานะควรเป็น Done</td><td>User Story ที่อยู่ภายใต้ทั้งหมดเป็น Done แล้ว แต่ Business Requirement ยังไม่ Done</td></tr>
       </table>
 
@@ -323,10 +321,20 @@
       <figure><img src="images/27-export-menu.png" alt="เมนู Export" loading="lazy" /></figure>
       <table>
         <tr><th style="width:170px">รูปแบบ</th><th>เหมาะกับ</th></tr>
-        <tr><td>รูปภาพ (PNG)</td><td>แปะลง Confluence, Slide หรือแชตได้เลย ได้ภาพของแท็บที่เปิดอยู่</td></tr>
+        <tr><td>รูปภาพ (PNG)</td><td>แปะลง Confluence, Slide หรือแชตได้เลย ได้ภาพของแท็บที่เปิดอยู่ทั้งหน้า</td></tr>
+        <tr><td>รูปภาพทีละการ์ด (PNG)</td><td>เลือกบันทึกเฉพาะการ์ดที่ต้องการ (Crop by card) ดูวิธีด้านล่าง</td></tr>
         <tr><td>PDF</td><td>เปิดหน้าพิมพ์ของ Browser แล้วเลือก <b>Save as PDF</b> (Sidebar จะไม่ติดไปในไฟล์)</td></tr>
         <tr><td>สรุปข้อมูล (CSV)</td><td>ตัวเลขสรุปทุกหัวข้อ เปิดใน Excel ทำรายงานต่อได้</td></tr>
       </table>
+      <h3>บันทึกรูปทีละการ์ด (Crop by card)</h3>
+      <ol class="steps">
+        <li>กดไอคอน <b>Export รายงาน</b> → เลือก <b>รูปภาพทีละการ์ด (PNG)</b></li>
+        <li>จะมีแถบสีเข้มขึ้นด้านบนว่า "คลิกการ์ดที่ต้องการบันทึกเป็นรูป" เอาเมาส์ชี้การ์ดไหน การ์ดนั้นจะมี<b>กรอบเส้นประ</b></li>
+        <li><b>คลิกการ์ด</b> ระบบจะบันทึกเฉพาะการ์ดนั้นเป็นไฟล์ PNG ทันที (ถ้าเปลี่ยนใจ กด <kbd>Esc</kbd> หรือปุ่ม <b>ยกเลิก</b>)</li>
+      </ol>
+      <figure><img src="images/32-pick-card.png" alt="โหมดเลือกการ์ด" loading="lazy" /><figcaption>โหมดเลือกการ์ด: การ์ดที่ชี้อยู่จะมีกรอบเส้นประ</figcaption></figure>
+      <figure class="half"><img src="images/33-card-result.png" alt="รูปการ์ดที่ได้" loading="lazy" /><figcaption>ตัวอย่างรูปที่ได้ มุมโค้งเป็นพื้นโปร่งใส แปะบน Confluence ได้กลมกลืน</figcaption></figure>
+      <div class="note">ชื่อไฟล์ตั้งตามหัวการ์ด (เฉพาะส่วนที่เป็นภาษาอังกฤษ) เช่น <code>requirement-report-card-Business-Requirement-User-Story-2026-12-08.png</code> ส่วนปุ่ม, ช่องค้นหา และตัวกรองจะไม่ติดไปในรูป</div>
       <p>นอกจากนี้ ตารางต่าง ๆ (List, ข้อมูลไม่ครบถ้วน) มีปุ่ม <b>ดาวน์โหลดรายการ</b> ของตัวเองด้วย</p>
     </section>
 

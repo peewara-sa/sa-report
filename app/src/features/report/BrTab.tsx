@@ -37,7 +37,7 @@ function BrTabOverview({ a, onToast }: { a: Analysis; onToast: (m: string) => vo
       </div>
       <div className="grid gap-3 lg:grid-cols-2">
         <Panel className="flex flex-col gap-2">
-          <PanelHead title="Business Requirement ที่สถานะควรเป็น In Progress" sub="มี User Story แล้วแต่สถานะของ User Story ยังไม่เป็น Done">
+          <PanelHead title="Business Requirement ที่สถานะควรเป็น In Progress" sub="ผูกกับ User Story แล้ว (ไม่ว่า Story จะเป็น Open, In Progress หรือ Resolved) แต่ Business Requirement ยังไม่เริ่ม">
             <span className="rounded-md border px-2 py-0.5 text-[12px] text-muted-foreground tabular">{formatNumber(rec.inProgress.length)} รายการ</span>
           </PanelHead>
           <RecommendationList items={rec.inProgress} emptyText="ไม่พบ Business Requirement ที่ควรเปลี่ยนเป็น In Progress" />

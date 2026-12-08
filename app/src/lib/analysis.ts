@@ -128,7 +128,12 @@ function findBrStatusRecommendations(brs: Issue[], stories: Story[]) {
   const isInProgress = (s: string) => normalizeHeader(s).replace(/\s+/g, "") === "inprogress";
   const byKey = (a: Issue, b: Issue) => a.displayId.localeCompare(b.displayId, "en", { numeric: true });
   return {
-    inProgress: withStories.filter((b) => !isInProgress(b.status) && b.linkedStories.every((s) => !isStrictDoneStatus(s.status))).sort(byKey),
+    // ควรเป็น In Progress: Business Requirement ยังไม่เริ่ม (ไม่ใช่กลุ่ม In Progress / Done) แต่มี User Story ผูกแล้ว
+    // ไม่ว่า Story จะเป็น Open, In Progress หรือ Resolved · ยกเว้นกรณี Story เป็น Done ครบทุกเรื่อง (ไปอยู่การ์ด "ควรเป็น Done")
+    inProgress: withStories.filter((b) => {
+      const g = statusGroupKey(b.status);
+      return !isInProgress(b.status) && g !== "progress" && g !== "done" && !b.linkedStories.every((s) => isStrictDoneStatus(s.status));
+    }).sort(byKey),
     done: withStories.filter((b) => !isStrictDoneStatus(b.status) && b.linkedStories.every((s) => isStrictDoneStatus(s.status))).sort(byKey),
   };
 }
