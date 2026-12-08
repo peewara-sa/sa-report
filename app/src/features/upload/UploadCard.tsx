@@ -1,10 +1,19 @@
 import { useRef, useState } from "react";
-import { FileUp } from "lucide-react";
+import { ExternalLink, FileUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { countIssueTypes } from "@/lib/dataset";
 import { missingColumns } from "@/lib/columns";
 import { formatNumber } from "@/lib/format";
 import type { ReportStore } from "@/lib/store";
+
+// Preset: กดแล้วเปิดหน้า Issue Navigator ของ Jira ตาม JQL ของโปรเจค → ผู้ใช้กด Export CSV (All fields) แล้วนำไฟล์มาอัปโหลด
+const JQL_TAIL = "%20AND%20issuetype%20in%20(%22Business%20Requirement%22%2C%20%22Change%20Request%22%2C%20Epic%2C%20Story)%20ORDER%20BY%20key%20ASC%2C%20priority%20DESC%2C%20updated%20DESC";
+const presetUrl = (projectKey: string) => `https://jira.rvconnex.com:8443/issues/?jql=project%20%3D%20${projectKey}${JQL_TAIL}`;
+const EXPORT_PRESETS = [
+  { name: "Generic-GCS", project: "SIN26003P1" },
+  { name: "Web Front-End C2 Framework", project: "SIN26006P1" },
+  { name: "Spider-Maintenance", project: "SIN26005P1" },
+];
 
 type Msg = { tone: "error" | "warning"; text: string } | null;
 
@@ -62,6 +71,19 @@ export function UploadCard({ store }: { store: ReportStore }) {
           ตัวอย่าง JQL{" "}
           <code className="font-mono text-[11.5px] break-words text-muted-foreground">project = "รหัสโครงการ" AND issuetype in (Story, "Business Requirement", Epic, "Change Request") ORDER BY key ASC</code>
         </p>
+      </div>
+      <div className="mt-4">
+        <div className="text-[12.5px] font-semibold text-strong">Preset for Export .CSV</div>
+        <p className="mt-0.5 text-[12px] text-subtle">กดเพื่อเปิดรายการของโปรเจคใน Jira แล้วเลือก Export → CSV (All fields) จากนั้นนำไฟล์มาวางด้านบน</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {EXPORT_PRESETS.map((p) => (
+            <a key={p.project} href={presetUrl(p.project)} target="_blank" rel="noopener noreferrer"
+              data-tip={`เปิด ${p.project} ใน Jira`}
+              className="inline-flex items-center gap-1.5 rounded-full border bg-surface px-3 py-1 text-[12.5px] font-medium text-strong transition hover:border-primary/60 hover:bg-brand-soft hover:text-primary">
+              {p.name}<ExternalLink className="size-3.5 opacity-60" aria-hidden />
+            </a>
+          ))}
+        </div>
       </div>
       {msg && (
         <p role="status" className={cn("mt-3 rounded-md px-3 py-2 text-[13px]", msg.tone === "error" ? "bg-[color-mix(in_srgb,var(--red)_10%,transparent)] text-[var(--red-text)]" : "bg-[color-mix(in_srgb,var(--amber)_14%,transparent)] text-strong")}>
