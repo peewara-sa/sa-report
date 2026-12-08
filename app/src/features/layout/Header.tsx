@@ -31,7 +31,7 @@ export function Header({ store, tab, onToast, mainRef }: { store: ReportStore; t
     <header className="sticky top-0 z-20 flex min-h-16 flex-wrap items-center gap-3 border-b bg-background/90 px-5 py-3 backdrop-blur md:px-7">
       <div className="flex min-w-0 flex-1 items-center gap-2.5">
         <Icon className="size-[18px] text-muted-foreground" aria-hidden />
-        <h1 className="truncate text-[15.5px] font-semibold text-strong">{dataset ? meta.label : "ระบบตรวจสอบความสมบูรณ์และ Mapping"}</h1>
+        <h1 className="truncate text-[15.5px] font-semibold text-strong">{dataset ? meta.label : "ตรวจสอบความถูกต้องของ User Story และ Business Requirement"}</h1>
         {dataset && (
           <span className="hidden items-center gap-1.5 lg:flex">
             <Tag icon={<FileText className="size-3.5" />} title="ไฟล์ที่วิเคราะห์">{dataset.fileName}</Tag>
