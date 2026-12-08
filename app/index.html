@@ -33,6 +33,13 @@
         var el = document.getElementById("boot-error");
         if (el) { el.style.display = "block"; el.textContent += (e.message || e) + "\n"; }
       });
+      // เปิดผ่านเว็บ (เช่น Vercel) แล้วยังค้าง = server ส่งไฟล์ต้นฉบับมาแทนไฟล์ที่ build แล้ว
+      setTimeout(function () {
+        var el = document.getElementById("boot-error");
+        if (!el || !/^https?:/.test(location.protocol)) return;
+        el.style.display = "block";
+        el.textContent += "เปิดผ่านเว็บแล้วยังค้าง: server ส่งไฟล์ต้นฉบับมา ไม่ใช่ไฟล์ที่ build แล้ว\nVercel: Root Directory = app · Build Command = npm run build · Output Directory = dist แล้ว Redeploy\n";
+      }, 4000);
     </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1,3 +1,4 @@
+import { showOverflowTip, hideOverflowTip } from "@/components/ui/overflow-tooltip";
 import { useEffect, useRef } from "react";
 import * as echarts from "echarts/core";
 import { BarChart, PieChart } from "echarts/charts";
@@ -60,6 +61,15 @@ export function useEChart(
     const chart = echarts.init(ref.current, null, { renderer: "svg" });
     chartRef.current = chart;
     chart.on("click", (p) => clickRef.current?.(p as unknown as { dataIndex: number }));
+    // label แกนที่ถูกตัด (overflow: truncate) → ชี้แล้วโชว์ข้อความเต็ม
+    chart.on("mouseover", (p) => {
+      const q = p as unknown as { componentType?: string; targetType?: string; value?: unknown; event?: { event?: MouseEvent } };
+      if ((q.componentType === "xAxis" || q.componentType === "yAxis") && q.targetType === "axisLabel" && q.value != null) {
+        const ev = q.event?.event;
+        if (ev && labelTruncated(chart, q.componentType, String(q.value))) showOverflowTip(String(q.value), ev.clientX, ev.clientY);
+      }
+    });
+    chart.on("mouseout", (p) => { if ((p as unknown as { targetType?: string }).targetType === "axisLabel") hideOverflowTip(); });
     const ro = new ResizeObserver(() => chart.resize());
     ro.observe(ref.current);
     return () => { ro.disconnect(); chart.dispose(); chartRef.current = null; };
@@ -68,10 +78,32 @@ export function useEChart(
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart) return;
-    chart.setOption(build(chartTheme()), { notMerge: true });
+    chart.setOption(withLabelTriggers(build(chartTheme())), { notMerge: true });
     chart.resize();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [theme, ...deps]);
 
   return { ref, chartRef };
+}
+
+type AxisOpt = { axisLabel?: { overflow?: string; width?: number; fontSize?: number }; triggerEvent?: boolean };
+const asList = (a: unknown): AxisOpt[] => (Array.isArray(a) ? a : a ? [a] : []) as AxisOpt[];
+
+// เปิด triggerEvent ให้แกนที่ตั้ง overflow: truncate ไว้ เพื่อรับ mouseover บน label
+function withLabelTriggers(opt: EChartsCoreOption): EChartsCoreOption {
+  const o = opt as { xAxis?: unknown; yAxis?: unknown };
+  for (const ax of [...asList(o.xAxis), ...asList(o.yAxis)]) if (ax.axisLabel?.overflow === "truncate") ax.triggerEvent = true;
+  return opt;
+}
+
+let measureCtx: CanvasRenderingContext2D | null = null;
+function labelTruncated(chart: echarts.ECharts, axis: string, text: string): boolean {
+  const opt = chart.getOption() as { xAxis?: unknown; yAxis?: unknown };
+  const ax = asList(axis === "xAxis" ? opt.xAxis : opt.yAxis).find((a) => a.axisLabel?.overflow === "truncate");
+  const width = ax?.axisLabel?.width;
+  if (!width) return false;
+  measureCtx ??= document.createElement("canvas").getContext("2d");
+  if (!measureCtx) return true;
+  measureCtx.font = `${ax?.axisLabel?.fontSize ?? 12}px ${getComputedStyle(document.body).fontFamily}`;
+  return measureCtx.measureText(text).width > width;
 }
