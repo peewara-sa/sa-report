@@ -59,7 +59,7 @@ export function EpicDonut({ summary, total, unitLabel, unitShort, slots }: { sum
   // เรียงชิ้นตามลำดับสี (ลำดับที่ผ่าน CVD validator) ไม่ใช่ตามจำนวนในการ์ดนี้
   const top = named.filter((i) => slots.has(i.label)).sort((x, y) => slots.get(x.label)! - slots.get(y.label)!);
   const rest = named.filter((i) => !slots.has(i.label));
-  const slices: Slice[] = top.map((i) => ({ label: i.label, value: i.count, color: `var(--c-cat-${slots.get(i.label)})` }));
+  const slices: Slice[] = top.map((i) => ({ label: i.label, value: i.count, color: `var(--c-cat-${slots.get(i.label)})`, jiraKey: /^[A-Za-z][A-Za-z0-9_]*-\d+$/.test(i.label.trim()) ? i.label.trim() : undefined }));
   if (rest.length) slices.push({ label: `อื่น ๆ (${formatNumber(rest.length)} Epic)`, value: rest.reduce((t, i) => t + i.count, 0), color: "var(--c-primary)", detail: rest.map((i) => `${i.label} ${formatNumber(i.count)}`).join(", ") });
   none.forEach((i) => slices.push({ label: i.label, value: i.count, color: "var(--c-unassigned)" }));
   return <Donut slices={slices} total={total} unitLabel={unitLabel} centerValue={formatNumber(total)} centerLabel={unitShort} ariaLabel={`สัดส่วน ${unitLabel} ตาม Epic Link`} />;

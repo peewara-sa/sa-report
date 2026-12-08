@@ -1,4 +1,4 @@
-import { CheckCircle2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import type { BrWithStories } from "@/lib/analysis";
 import { statusSummary } from "@/lib/analysis";
 import type { Issue } from "@/lib/dataset";
@@ -11,16 +11,18 @@ export function UnlinkedKpi({ title, items, total, totalLabel, emptyText }: { ti
   const clear = items.length === 0;
   const sorted = [...items].sort((x, y) => x.displayId.localeCompare(y.displayId, "en", { numeric: true }));
   return (
-    <article className={cn("flex min-w-0 flex-col gap-1 rounded-xl border p-5 md:p-6", clear ? "border-[color-mix(in_srgb,var(--green)_32%,var(--line))] bg-[color-mix(in_srgb,var(--green)_7%,var(--bg-card))]" : "bg-card")}>
-      <span className="flex items-center gap-2 text-[13.5px] font-semibold text-muted-foreground">
-        <i className={cn("size-2 rounded-full", clear ? "bg-[var(--green)]" : "bg-[var(--red)]")} />{title}
+    <article className={cn("flex min-w-0 flex-col gap-1 rounded-xl border p-5 md:p-6", clear ? "border-[color-mix(in_srgb,var(--green)_32%,var(--line))] bg-[color-mix(in_srgb,var(--green)_7%,var(--bg-card))]"
+        // มีรายการค้าง → ไฮไลต์แดง: พื้นแดงอ่อน + ขอบแดง + แถบแดงด้านซ้าย
+        : "border-[color-mix(in_srgb,var(--red)_45%,var(--line))] border-l-4 border-l-[var(--red)] bg-[color-mix(in_srgb,var(--red)_7%,var(--bg-card))]")}>
+      <span className={cn("flex items-center gap-2 text-[13.5px] font-semibold", clear ? "text-muted-foreground" : "text-[var(--red-text)]")}>
+        {clear ? <i className="size-2 rounded-full bg-[var(--green)]" /> : <AlertTriangle className="size-4 shrink-0 text-[var(--red)]" aria-hidden />}{title}
       </span>
       <div className="flex items-baseline gap-2">
-        <strong className={cn("font-num text-[52px] leading-none font-semibold tabular", clear ? "text-[var(--green)]" : "text-strong")}>{formatNumber(items.length)}</strong>
+        <strong className={cn("font-num text-[52px] leading-none font-semibold tabular", clear ? "text-[var(--green)]" : "text-[var(--red-text)]")}>{formatNumber(items.length)}</strong>
         <span className="text-[13px] text-subtle">รายการ</span>
       </div>
-      <span className={cn("text-[12.5px]", clear ? "text-[var(--green)]" : "text-muted-foreground")}>{formatPercent(percent(items.length, total))} ของ {totalLabel} ทั้งหมด</span>
-      <div className="mt-3 max-h-56 overflow-y-auto border-t pt-3">
+      <span className={cn("text-[12.5px]", clear ? "text-[var(--green)]" : "font-medium text-[var(--red-text)]")}>{formatPercent(percent(items.length, total))} ของ {totalLabel} ทั้งหมด</span>
+      <div className={cn("mt-3 max-h-56 overflow-y-auto border-t pt-3", !clear && "border-[color-mix(in_srgb,var(--red)_25%,var(--line))]")}>
         {clear ? (
           <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground"><CheckCircle2 className="size-4 text-[var(--green)]" />{emptyText}</p>
         ) : (

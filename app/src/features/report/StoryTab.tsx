@@ -1,5 +1,10 @@
 import { STORY_QUALITY_RULES, type Analysis } from "@/lib/analysis";
+import { useState } from "react";
+import { LayoutDashboard, List } from "lucide-react";
 import { formatNumber } from "@/lib/format";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { IssueListTable } from "@/components/report/IssueListTable";
+import { readStorage } from "@/lib/safeStorage";
 import { Panel, PanelHead } from "@/components/report/Panel";
 import { buildEpicSlots, EpicDonut, ResolutionDonut, StatusDonut } from "@/components/report/breakdowns";
 import { UnlinkedKpi } from "@/components/report/lists";
@@ -10,7 +15,7 @@ import { QualityTable } from "@/components/report/QualityTable";
 import { ReleaseContent } from "@/components/report/ReleaseContent";
 import { CycleTime } from "@/components/report/CycleTime";
 
-export function StoryTab({ a, onToast }: { a: Analysis; onToast: (m: string) => void }) {
+function StoryTabOverview({ a, onToast }: { a: Analysis; onToast: (m: string) => void }) {
   const total = a.stories.length;
   const slots = buildEpicSlots(a);
   return (
@@ -41,5 +46,21 @@ export function StoryTab({ a, onToast }: { a: Analysis; onToast: (m: string) => 
       <StoryTimeline timeline={a.storyTimeline} />
       <QualityTable kind="story" quality={a.storyQuality} rules={STORY_QUALITY_RULES} onToast={onToast} index={a.issueIndex} showEpic={false} showCr={false} hasEpic={a.hasEpic} />
     </div>
+  );
+}
+
+// แท็บย่อย: ภาพรวม (การ์ด/กราฟเดิม) | List (ตารางรายการทั้งหมด) · จำแท็บที่เลือกไว้ใน session
+export function StoryTab({ a, onToast }: { a: Analysis; onToast: (m: string) => void }) {
+  const [view, setViewState] = useState(() => (readStorage("session", "saReport.subTab.story") === "list" ? "list" : "overview"));
+  const setView = (v: string) => { setViewState(v); try { sessionStorage.setItem("saReport.subTab.story", v); } catch { /* ignore */ } };
+  return (
+    <Tabs value={view} onValueChange={setView} className="flex flex-col gap-4">
+      <TabsList>
+        <TabsTrigger value="overview"><LayoutDashboard />ภาพรวม</TabsTrigger>
+        <TabsTrigger value="list"><List />List</TabsTrigger>
+      </TabsList>
+      <TabsContent value="overview" className="outline-none"><StoryTabOverview a={a} onToast={onToast} /></TabsContent>
+      <TabsContent value="list" className="outline-none"><IssueListTable kind="story" a={a} /></TabsContent>
+    </Tabs>
   );
 }

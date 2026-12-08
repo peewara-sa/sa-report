@@ -11,6 +11,7 @@ import { CrChips, EpicChip, crText, epicText } from "@/components/report/IssueRe
 import type { IssueIndex } from "@/lib/analysis";
 import { statusSortValue, useSort, type SortSpec } from "@/lib/sort";
 import { SortTh } from "@/components/ui/sort-header";
+import { JiraKey } from "@/components/report/JiraKey";
 
 export interface RefCols { index: IssueIndex; showEpic: boolean; showCr: boolean }
 
@@ -156,7 +157,7 @@ function JourneyTable({ rows: input, allNums, refs }: { rows: Journey[]; allNums
           {rows.map((j) => (
             <tr key={j.story.id} className="border-b border-line-subtle transition-colors hover:bg-hover/60">
               {refs.showEpic && <td className="max-w-[140px] py-2.5 pr-2 pl-5"><EpicChip index={refs.index} epicKey={j.story.epicLink} /></td>}
-              <td className={cn("py-2.5 pr-3 font-semibold whitespace-nowrap text-strong", refs.showEpic ? "pl-3" : "pl-5")}>{j.story.displayId}</td>
+              <td className={cn("py-2.5 pr-3 font-semibold whitespace-nowrap text-strong", refs.showEpic ? "pl-3" : "pl-5")}><JiraKey id={j.story.displayId} /></td>
               <td className={cn("truncate px-3", refs.showEpic || refs.showCr ? "max-w-[140px]" : "max-w-[320px]")} title={j.story.summary}>{j.story.summary || "-"}</td>
               {refs.showCr && <td className="px-3"><CrChips index={refs.index} keys={j.story.changeRequests} compact /></td>}
               <td className="w-[10%] min-w-[120px] px-3"><SprintPath allNums={allNums} nums={j.nums} done={j.done} /></td>

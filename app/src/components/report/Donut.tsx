@@ -1,7 +1,8 @@
 import { chartTooltip, resolveColor, tipLine, useEChart } from "@/lib/chart";
+import { JIRA_BROWSE_BASE_URL } from "./JiraKey";
 import { escapeHtml, formatNumber, formatPercent, percent } from "@/lib/format";
 
-export interface Slice { label: string; value: number; color: string; detail?: string; sub?: string }
+export interface Slice { label: string; value: number; color: string; detail?: string; sub?: string; jiraKey?: string }
 
 // Donut + legend HTML ด้านขวา · ชี้ที่ legend แล้ว highlight ชิ้นใน donut · ตรงกลางแสดง centerValue / centerLabel
 export function Donut({ slices, total, unitLabel, centerValue, centerLabel, ariaLabel }: {
@@ -50,7 +51,12 @@ export function Donut({ slices, total, unitLabel, centerValue, centerLabel, aria
             className="grid grid-cols-[10px_minmax(0,1fr)_auto_52px] items-center gap-x-2.5 rounded-md px-1.5 py-1.5 text-[13px] hover:bg-hover"
           >
             <i className="size-2.5 rounded-[3px]" style={{ background: sl.color }} />
-            <span className="truncate" title={sl.detail ? `${sl.label}: ${sl.detail}` : sl.label}>{sl.label}</span>
+            {sl.jiraKey ? (
+              <a href={`${JIRA_BROWSE_BASE_URL}${encodeURIComponent(sl.jiraKey)}`} target="_blank" rel="noopener noreferrer"
+                className="truncate font-semibold text-[var(--link,var(--accent))] hover:underline">{sl.label}</a>
+            ) : (
+              <span className="truncate" title={sl.detail ? `${sl.label}: ${sl.detail}` : sl.label}>{sl.label}</span>
+            )}
             <strong className="text-right font-mono font-bold text-strong tabular">{formatNumber(sl.value)}</strong>
             <span className="text-right font-mono text-[11.5px] text-subtle tabular">{formatPercent(percent(sl.value, total))}</span>
             {sl.sub && <span className="col-start-2 col-end-[-1] -mt-0.5 truncate text-[11.5px] text-subtle" title={sl.sub}>{sl.sub}</span>}
