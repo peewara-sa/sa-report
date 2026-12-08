@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { Clock, Columns3, FileDown, FileImage, FileText, FolderOpen, Printer, RotateCcw, Sheet } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Clock, Columns3, FileDown, FileImage, FileText, FolderOpen, Printer, RotateCcw, Sheet, SquareDashedMousePointer } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { exportPdf, exportPng } from "@/lib/exportReport";
+import { cardFileBase, exportPdf, exportPng } from "@/lib/exportReport";
 import { ColumnSettingsDialog } from "@/features/columns/ColumnSettingsDialog";
 import { exportSummary } from "@/lib/summaryExport";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,40 @@ export function Header({ store, tab, onToast, mainRef }: { store: ReportStore; t
     catch { onToast("บันทึกรูปภาพไม่สำเร็จ ลองใช้ PDF แทน"); }
     finally { setBusy(false); }
   }
+  // โหมดเลือกการ์ด: ชี้การ์ดแล้วมีกรอบ · คลิกเพื่อบันทึกเป็นรูป · Esc ยกเลิก
+  const [picking, setPicking] = useState(false);
+  useEffect(() => {
+    if (!picking) return;
+    let hovered: HTMLElement | null = null;
+    const cardOf = (t: EventTarget | null) => (t instanceof Element ? (t.closest("main article") as HTMLElement | null) : null);
+    const mark = (el: HTMLElement | null) => {
+      hovered?.removeAttribute("data-pick-hover");
+      hovered = el; hovered?.setAttribute("data-pick-hover", "");
+    };
+    const onOver = (e: MouseEvent) => mark(cardOf(e.target));
+    const onClick = async (e: MouseEvent) => {
+      if ((e.target as Element)?.closest?.("[data-pick-bar]")) return;
+      e.preventDefault(); e.stopPropagation();
+      const card = cardOf(e.target);
+      if (!card) return;
+      mark(null); setPicking(false); setBusy(true);
+      try { await exportPng(card, cardFileBase(card), { meta: false }); onToast("บันทึกรูปการ์ดแล้ว"); }
+      catch { onToast("บันทึกรูปการ์ดไม่สำเร็จ"); }
+      finally { setBusy(false); }
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setPicking(false); };
+    document.documentElement.setAttribute("data-picking", "");
+    document.addEventListener("mouseover", onOver);
+    document.addEventListener("click", onClick, true);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      mark(null);
+      document.documentElement.removeAttribute("data-picking");
+      document.removeEventListener("mouseover", onOver);
+      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [picking, onToast]);
   const customCols = Object.keys(store.overrides).length > 0;
   return (
     <header className="sticky top-0 z-20 flex min-h-16 flex-wrap items-center gap-3 border-b bg-background/90 px-5 py-3 backdrop-blur md:px-7">
@@ -74,6 +108,8 @@ export function Header({ store, tab, onToast, mainRef }: { store: ReportStore; t
             <PopoverContent align="end" className="w-72 p-1.5">
               <div className="px-2.5 pt-1.5 pb-1 text-[12px] text-subtle">Export หน้า "{meta.label}"</div>
               <MenuItem icon={<FileImage />} title="รูปภาพ (PNG)" sub="แปะลง Confluence / แชตได้เลย" onClick={savePng} />
+              <MenuItem icon={<SquareDashedMousePointer />} title="รูปภาพทีละการ์ด (PNG)" sub="เลือกการ์ดที่ต้องการ แล้วบันทึกเฉพาะการ์ดนั้น"
+                onClick={() => { setExportOpen(false); setTimeout(() => setPicking(true), 50); }} />
               <MenuItem icon={<Printer />} title="PDF" sub='เปิดหน้าพิมพ์ แล้วเลือก "Save as PDF"' onClick={() => { setExportOpen(false); setTimeout(exportPdf, 50); }} />
               {analysis && (
                 <MenuItem icon={<Sheet />} title="สรุปข้อมูล (CSV)" sub="ตัวเลขสรุปทุกหัวข้อ เปิดใน Excel ได้"
@@ -84,6 +120,12 @@ export function Header({ store, tab, onToast, mainRef }: { store: ReportStore; t
           <Button variant="outline" size="icon" onClick={reset} title="ล้างข้อมูลทั้งหมดและเริ่มใหม่" aria-label="ล้างข้อมูลทั้งหมดและเริ่มใหม่">
             <RotateCcw />
           </Button>
+        </div>
+      )}
+      {picking && (
+        <div data-pick-bar data-no-export className="fixed top-3 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-full bg-strong py-1.5 pr-1.5 pl-4 text-[13px] text-[var(--bg-card)] shadow-lg">
+          <SquareDashedMousePointer className="size-4" />คลิกการ์ดที่ต้องการบันทึกเป็นรูป
+          <button type="button" onClick={() => setPicking(false)} className="cursor-pointer rounded-full bg-white/15 px-3 py-1 text-[12.5px] hover:bg-white/25">ยกเลิก (Esc)</button>
         </div>
       )}
     </header>

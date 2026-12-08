@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>คู่มือการใช้งาน Requirement Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f1f2f0; --card: #fff; --line: #dce0dd; --line-soft: #e7eae7;
+    --text: #26313b; --strong: #121b24; --muted: #5a6670; --subtle: #87919a;
+    --accent: #1f5f8b; --accent-soft: rgba(31,95,139,.08);
+    --red: #c8423b; --red-soft: rgba(200,66,59,.07); --amber: #c98a1b; --amber-soft: rgba(201,138,27,.1);
+    --green: #2f8f5b;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.75 "Anuphan", system-ui, sans-serif; }
+  .layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); max-width: 1240px; margin: 0 auto; }
+  nav.toc { position: sticky; top: 0; height: 100dvh; overflow-y: auto; padding: 28px 18px; border-right: 1px solid var(--line); }
+  nav.toc .brand { font-weight: 700; color: var(--strong); font-size: 16px; margin-bottom: 2px; }
+  nav.toc .ver { font-size: 12px; color: var(--subtle); margin-bottom: 18px; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  nav.toc li { counter-increment: s; }
+  nav.toc a { display: block; padding: 5px 10px; border-radius: 6px; color: var(--muted); text-decoration: none; font-size: 14px; }
+  nav.toc a::before { content: counter(s) ". "; color: var(--subtle); }
+  nav.toc a:hover { background: #e8eae8; color: var(--strong); }
+  main { padding: 36px 48px 80px; min-width: 0; }
+  header.hero { margin-bottom: 28px; }
+  header.hero h1 { margin: 0; font-size: 28px; color: var(--strong); line-height: 1.3; }
+  header.hero p { margin: 6px 0 0; color: var(--muted); }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 28px 32px; margin-bottom: 18px; }
+  h2 { margin: 0 0 4px; font-size: 21px; color: var(--strong); }
+  h2 .no { color: var(--subtle); font-weight: 600; margin-right: 6px; }
+  h3 { margin: 26px 0 6px; font-size: 16.5px; color: var(--strong); }
+  .lead { margin: 0 0 14px; color: var(--muted); }
+  p { margin: 8px 0; }
+  ul, ol { margin: 8px 0; padding-left: 22px; }
+  li { margin: 3px 0; }
+  b, strong { color: var(--strong); font-weight: 600; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; background: #f3f4f2; border: 1px solid var(--line-soft); border-radius: 4px; padding: 1px 5px; }
+  figure { margin: 14px 0 6px; }
+  figure img { display: block; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; }
+  figure.half img { max-width: 520px; }
+  figcaption { font-size: 12.5px; color: var(--subtle); margin-top: 6px; }
+  .steps { counter-reset: st; list-style: none; padding: 0; }
+  .steps > li { counter-increment: st; position: relative; padding-left: 38px; margin: 10px 0; }
+  .steps > li::before { content: counter(st); position: absolute; left: 0; top: 2px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+  .note, .tip, .warn { border-radius: 8px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+  .tip { background: var(--accent-soft); border-left: 3px solid var(--accent); }
+  .note { background: #f6f7f5; border-left: 3px solid var(--line); }
+  .warn { background: var(--amber-soft); border-left: 3px solid var(--amber); }
+  .tag { display: inline-block; border: 1px solid var(--line); background: #f7f8f6; border-radius: 999px; padding: 0 10px; font-size: 13px; font-weight: 500; color: var(--strong); white-space: nowrap; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; background: #f7f8f6; }
+  details { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 8px 0; }
+  details summary { cursor: pointer; font-weight: 600; color: var(--strong); }
+  details[open] summary { margin-bottom: 6px; }
+  kbd { font-family: inherit; font-size: 12.5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: #fff; }
+  footer { color: var(--subtle); font-size: 12.5px; text-align: center; margin-top: 24px; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.toc { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    main { padding: 24px 16px 60px; }
+    section { padding: 22px 18px; }
+  }
+  @media print {
+    nav.toc { display: none; }
+    .layout { display: block; }
+    body { background: #fff; }
+    section { break-inside: avoid-page; border: 0; padding: 0; margin-bottom: 28px; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc" aria-label="สารบัญ">
+    <div class="brand">Requirement Report</div>
+    <div class="ver">คู่มือการใช้งาน (User Manual) · ธ.ค. 2569</div>
+    <ol>
+      <li><a href="#start">เริ่มต้นใช้งาน</a></li>
+      <li><a href="#jira">ดึงไฟล์ CSV จาก Jira</a></li>
+      <li><a href="#upload">อัปโหลดไฟล์</a></li>
+      <li><a href="#screen">ส่วนประกอบของหน้าจอ</a></li>
+      <li><a href="#overview">แท็บ ภาพรวม</a></li>
+      <li><a href="#br">แท็บ Business Requirement</a></li>
+      <li><a href="#story">แท็บ User Story</a></li>
+      <li><a href="#list">แท็บย่อย List</a></li>
+      <li><a href="#sprint">แท็บ Sprint Spillover</a></li>
+      <li><a href="#trace">แท็บ Traceability</a></li>
+      <li><a href="#export">Export รายงาน</a></li>
+      <li><a href="#tips">เคล็ดลับการใช้งาน</a></li>
+      <li><a href="#faq">คำถามที่พบบ่อย (FAQ)</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <h1>คู่มือการใช้งาน Requirement Report</h1>
+      <p>เครื่องมือตรวจสอบความถูกต้องของ User Story และ Business Requirement จากไฟล์ที่ Export จาก Jira · ดูภาพรวมสถานะ, การ Mapping, คุณภาพข้อมูล, การยก Sprint และ Traceability ได้ในที่เดียว</p>
+    </header>
+
+    <!-- 1 -->
+    <section id="start">
+      <h2><span class="no">1</span>เริ่มต้นใช้งาน</h2>
+      <p class="lead">ไม่ต้องติดตั้งโปรแกรม เปิดผ่าน Browser ได้เลย (แนะนำ Chrome, Edge หรือ Safari เวอร์ชันล่าสุด)</p>
+      <ul>
+        <li><b>เปิดผ่านเว็บ:</b> เข้าลิงก์เว็บของทีม (Vercel) ที่ได้รับ</li>
+        <li><b>เปิดจากเครื่อง:</b> ดับเบิลคลิกไฟล์ <code>app/dist/index.html</code> ในโฟลเดอร์ <code>requirement-report</code></li>
+      </ul>
+      <div class="tip"><b>ข้อมูลอยู่ในเครื่องของเราเท่านั้น</b> ไฟล์ CSV ที่อัปโหลดจะถูกอ่านและวิเคราะห์ใน Browser ไม่ได้ส่งขึ้น Server ใด ๆ กด Refresh ข้อมูลยังอยู่ แต่ปิดแท็บแล้วข้อมูลจะหายไป</div>
+      <h3>ขั้นตอนโดยรวม</h3>
+      <ol class="steps">
+        <li>Export ไฟล์ CSV จาก Jira (ใช้ปุ่ม Preset ได้) → <a href="#jira">หัวข้อ 2</a></li>
+        <li>ลากไฟล์มาวางในหน้าแรก → <a href="#upload">หัวข้อ 3</a></li>
+        <li>เลือกโปรเจค แล้วดูรายงานในแต่ละแท็บทางซ้าย</li>
+        <li>Export รายงานเป็นรูปภาพ, PDF หรือ CSV ไปแปะ Confluence / ส่งทีม → <a href="#export">หัวข้อ 11</a></li>
+      </ol>
+    </section>
+
+    <!-- 2 -->
+    <section id="jira">
+      <h2><span class="no">2</span>ดึงไฟล์ CSV จาก Jira</h2>
+      <p class="lead">รายงานต้องใช้ Issue Type 4 แบบอยู่ในไฟล์เดียวกัน: <b>User Story, Business Requirement, Epic, Change Request</b></p>
+
+      <h3>วิธีที่ 1: ใช้ Preset (เร็วที่สุด)</h3>
+      <p>ในหน้าแรก ใต้กล่องอัปโหลด มีหัวข้อ <b>Preset for Export .CSV</b> พร้อมปุ่มของแต่ละโปรเจค</p>
+      <figure><img src="images/02-upload-card.png" alt="หน้าอัปโหลดพร้อม Preset" loading="lazy" /><figcaption>ปุ่ม Preset อยู่ด้านล่างของการ์ดอัปโหลด</figcaption></figure>
+      <ol class="steps">
+        <li>กดปุ่มโปรเจคที่ต้องการ เช่น <span class="tag">Generic-GCS</span> <span class="tag">Web Front-End C2 Framework</span> <span class="tag">Spider-Maintenance</span> ระบบจะเปิดหน้า Jira (Issue Navigator) ในแท็บใหม่ พร้อม JQL ที่ตั้งไว้แล้ว</li>
+        <li>ล็อกอิน Jira ถ้ายังไม่ได้ล็อกอิน</li>
+        <li>ที่มุมขวาบนของ Jira กด <b>Export</b> → เลือก <b>CSV (All fields)</b></li>
+        <li>บันทึกไฟล์ไว้ในเครื่อง แล้วกลับมาอัปโหลดที่หน้าแรก</li>
+      </ol>
+
+      <h3>วิธีที่ 2: กรองเองใน Jira</h3>
+      <ol class="steps">
+        <li>เปิด Jira → <b>Issues</b> → <b>Search for issues</b> แล้วกด <b>Advanced</b> เพื่อพิมพ์ JQL</li>
+        <li>ใส่ JQL ตามรูปแบบนี้ (เปลี่ยนรหัสโครงการ)<br />
+          <code>project = "รหัสโครงการ" AND issuetype in (Story, "Business Requirement", Epic, "Change Request") ORDER BY key ASC</code></li>
+        <li>กด <b>Export</b> → <b>CSV (All fields)</b></li>
+      </ol>
+      <div class="warn">ต้องเลือก <b>CSV (All fields)</b> เท่านั้น ถ้าเลือก Current fields คอลัมน์สำคัญ เช่น Sprint, Story Points, Acceptance Criteria หรือ Issue Link อาจไม่มาในไฟล์ ทำให้บางกราฟแสดงว่า "ไม่พบคอลัมน์"</div>
+    </section>
+
+    <!-- 3 -->
+    <section id="upload">
+      <h2><span class="no">3</span>อัปโหลดไฟล์</h2>
+      <ol class="steps">
+        <li><b>ลากไฟล์</b> CSV / TSV มาวางในกรอบเส้นประ หรือ <b>คลิก</b> ที่กรอบเพื่อเลือกไฟล์ (ขนาดไม่เกิน 50 MB)</li>
+        <li>ระบบจะอ่านไฟล์และหาคอลัมน์ให้อัตโนมัติ ถ้าไม่พบคอลัมน์ที่จำเป็นจะขึ้นข้อความเตือนสีเหลือง</li>
+        <li>เมื่ออ่านไฟล์เสร็จ จะเข้าสู่หน้า <b>ภาพรวม</b> ทันที</li>
+      </ol>
+      <figure><img src="images/01-upload.png" alt="หน้าแรก" loading="lazy" /><figcaption>หน้าแรกก่อนอัปโหลดไฟล์</figcaption></figure>
+      <div class="note">ถ้าคอลัมน์ที่ระบบเดาให้ไม่ตรง (เช่นใช้ชื่อคอลัมน์ไม่เหมือนปกติ) แก้ได้ที่ปุ่ม <b>ตั้งค่าคอลัมน์</b> ดู<a href="#screen">หัวข้อ 4</a></div>
+    </section>
+
+    <!-- 4 -->
+    <section id="screen">
+      <h2><span class="no">4</span>ส่วนประกอบของหน้าจอ</h2>
+      <figure><img src="images/06-overview.png" alt="หน้าจอหลัก" loading="lazy" /></figure>
+
+      <h3>แถบเมนูซ้าย (Sidebar)</h3>
+      <ul>
+        <li>เลือกแท็บรายงาน: <b>ภาพรวม, Business Requirement, User Story, Sprint Spillover, Traceability</b></li>
+        <li>ปุ่ม <b>ย่อ/ขยายแถบเมนู</b> ข้างชื่อ Requirement Report: ย่อแล้วจะเหลือแค่ไอคอน ชี้ที่ไอคอนเพื่อดูชื่อเมนู ระบบจำสถานะไว้ให้ครั้งหน้า</li>
+        <li><b>ธีม</b> ด้านล่าง: สว่าง / มืด / ตามระบบ (System)</li>
+      </ul>
+      <figure class="half"><img src="images/30-sidebar-collapsed.png" alt="Sidebar แบบย่อ" loading="lazy" /><figcaption>Sidebar แบบย่อ ชี้ที่ไอคอนจะเห็นชื่อเมนู</figcaption></figure>
+
+      <h3>แถบด้านบน (Header)</h3>
+      <figure><img src="images/04-header.png" alt="Header" loading="lazy" /></figure>
+      <table>
+        <tr><th style="width:200px">ส่วน</th><th>ใช้ทำอะไร</th></tr>
+        <tr><td>ชื่อไฟล์ / เวลาที่วิเคราะห์</td><td>บอกว่ารายงานที่เห็นมาจากไฟล์ไหน วิเคราะห์เมื่อไร</td></tr>
+        <tr><td>เลือกโปรเจค</td><td>ถ้าไฟล์มีหลายโปรเจค เลือกโปรเจคที่จะดู หรือ "ทุกโปรเจค" (แท็บอื่นนอกจากภาพรวมต้องเลือกโปรเจคก่อน)</td></tr>
+        <tr><td>ตั้งค่าคอลัมน์</td><td>เลือกเองว่าแต่ละข้อมูล (Sprint, Epic Link, Story Points ฯลฯ) ให้อ่านจากคอลัมน์ไหนในไฟล์</td></tr>
+        <tr><td>Export รายงาน</td><td>บันทึกหน้าที่เห็นเป็น PNG / PDF หรือดาวน์โหลดสรุป CSV ดู<a href="#export">หัวข้อ 11</a></td></tr>
+        <tr><td>เริ่มใหม่</td><td>ล้างข้อมูลทั้งหมด แล้วกลับไปหน้าอัปโหลด</td></tr>
+      </table>
+      <figure><img src="images/28-columns-dialog.png" alt="ตั้งค่าคอลัมน์" loading="lazy" /><figcaption>หน้าต่างตั้งค่าคอลัมน์</figcaption></figure>
+      <figure><img src="images/31-dark.png" alt="ธีมมืด" loading="lazy" /><figcaption>ธีมมืด (Dark mode)</figcaption></figure>
+    </section>
+
+    <!-- 5 -->
+    <section id="overview">
+      <h2><span class="no">5</span>แท็บ ภาพรวม</h2>
+      <p class="lead">สรุปจำนวนและสัดส่วนสถานะของ Business Requirement และ User Story</p>
+      <ul>
+        <li><b>การ์ดจำนวนทั้งหมด</b> ของ Business Requirement และ User Story</li>
+        <li><b>โดนัทแยกตามสถานะ</b> จัดกลุ่มเป็น Done / In Progress / To Do / Blocked-Reopen ตรงกลางคือ % Done ใต้แต่ละกลุ่มบอกสถานะจริงใน Jira</li>
+        <li>ถ้าเลือก "ทุกโปรเจค" จะมีกราฟ <b>แยกตามโปรเจค</b> คลิกชื่อโปรเจคเพื่อดูรายงานเฉพาะโปรเจคนั้น</li>
+      </ul>
+      <figure><img src="images/03-overview-all.png" alt="ภาพรวมทุกโปรเจค" loading="lazy" /><figcaption>ภาพรวมเมื่อเลือกทุกโปรเจค</figcaption></figure>
+    </section>
+
+    <!-- 6 -->
+    <section id="br">
+      <h2><span class="no">6</span>แท็บ Business Requirement</h2>
+      <p class="lead">มีแท็บย่อย 2 แบบ: <b>ภาพรวม</b> (การ์ดและกราฟ) และ <b>List</b> (ตารางรายการทั้งหมด ดู<a href="#list">หัวข้อ 8</a>)</p>
+      <figure><img src="images/07-br-overview.png" alt="แท็บ Business Requirement" loading="lazy" /></figure>
+
+      <h3>การ์ด Business Requirement ที่ไม่ผูกกับ User Story</h3>
+      <figure class="half"><img src="images/08-unlinked-card.png" alt="การ์ดเตือนสีแดง" loading="lazy" /></figure>
+      <ul>
+        <li>ถ้ามีรายการที่ยังไม่มี User Story ผูกอยู่ การ์ดจะเป็น <b style="color:var(--red)">สีแดง</b> พร้อมจำนวน, % และรายการ Key</li>
+        <li>ถ้าผูกครบทุกรายการ การ์ดจะเป็น <b style="color:var(--green)">สีเขียว</b></li>
+      </ul>
+
+      <h3>กราฟอื่น ๆ</h3>
+      <ul>
+        <li><b>แยกตามสถานะ</b>, <b>สถานะ Done แยกตาม Resolution</b>, <b>แยกตาม Epic Link</b> (คลิกชื่อ Epic เพื่อเปิดใน Jira)</li>
+      </ul>
+
+      <h3>คำแนะนำการเปลี่ยนสถานะ</h3>
+      <figure><img src="images/09-br-recommend.png" alt="คำแนะนำสถานะ" loading="lazy" /></figure>
+      <table>
+        <tr><th style="width:280px">การ์ด</th><th>เงื่อนไข</th></tr>
+        <tr><td>Business Requirement ที่สถานะควรเป็น In Progress</td><td>มี User Story แล้ว แต่ User Story ยังไม่เป็น Done และ Business Requirement ยังไม่ใช่ In Progress</td></tr>
+        <tr><td>Business Requirement ที่สถานะควรเป็น Done</td><td>User Story ที่อยู่ภายใต้ทั้งหมดเป็น Done แล้ว แต่ Business Requirement ยังไม่ Done</td></tr>
+      </table>
+
+      <h3>Business Requirement ที่ข้อมูลไม่ครบถ้วน</h3>
+      <p>ตรวจว่ามี <b>Priority</b> และ <b>Assignee</b> ครบหรือไม่ ค้นหา / กรองตามประเภทข้อมูลที่ขาด / ดาวน์โหลดรายการ / <b>สร้าง JQL</b> เพื่อเปิดรายการเหล่านี้ใน Jira แล้วแก้ไขพร้อมกันได้</p>
+      <figure><img src="images/10-br-quality.png" alt="ตารางข้อมูลไม่ครบ" loading="lazy" /></figure>
+    </section>
+
+    <!-- 7 -->
+    <section id="story">
+      <h2><span class="no">7</span>แท็บ User Story</h2>
+      <p class="lead">แท็บย่อย <b>ภาพรวม</b> และ <b>List</b> เหมือนแท็บ Business Requirement</p>
+      <figure><img src="images/12-story-overview.png" alt="แท็บ User Story" loading="lazy" /></figure>
+      <table>
+        <tr><th style="width:240px">การ์ด / กราฟ</th><th>อ่านอย่างไร</th></tr>
+        <tr><td>User Story ที่ไม่ผูกกับ Business Requirement</td><td>การ์ดแดง = มี Story ที่ยังไม่อ้างถึง Business Requirement ใด ๆ</td></tr>
+        <tr><td>แยกตามสถานะ / Resolution / Epic Link</td><td>สัดส่วนของ User Story ในแต่ละกลุ่ม</td></tr>
+        <tr><td>User Story แยกตาม Sprint</td><td>จำนวน Story ใน Sprint ปัจจุบัน (Sprint ล่าสุด) หรือทุก Sprint ที่เคยอยู่</td></tr>
+        <tr><td>Cycle Time</td><td>จำนวนวันจาก Created ถึง Resolved ของ Story ที่ Done แล้ว ค่ากลาง (median) บอกว่าครึ่งหนึ่งเสร็จเร็วกว่านี้</td></tr>
+        <tr><td>Release / Fix Version Content</td><td>ในแต่ละ Fix Version มี Story อะไรบ้าง เสร็จกี่ %</td></tr>
+        <tr><td>Change Request ที่กระทบ User Story</td><td>Story ไหนถูกแก้ไขจาก Change Request ใด และสถานะเป็นอย่างไร</td></tr>
+        <tr><td>Timeline การสร้าง User Story</td><td>จำนวน Story ที่สร้างในแต่ละวัน กดเพื่อขยายดูรายการ</td></tr>
+      </table>
+      <figure><img src="images/13-release.png" alt="Release Content" loading="lazy" /><figcaption>Release / Fix Version Content</figcaption></figure>
+      <figure><img src="images/15-cr-impact.png" alt="Change Request" loading="lazy" /><figcaption>Change Request ที่กระทบ User Story</figcaption></figure>
+
+      <h3>User Story ที่ข้อมูลไม่ครบถ้วน และ Priority ที่แนะนำ</h3>
+      <p>ตรวจ 4 อย่าง: <b>Priority, Assignee, Story Points, Acceptance Criteria</b> ถ้า Story ยังไม่มี Priority ระบบจะแนะนำให้ในคอลัมน์ <b>Priority ที่แนะนำ</b> (ชี้ที่ป้ายเพื่อดูเหตุผล)</p>
+      <ul>
+        <li>ตั้งต้นจาก Priority สูงสุดของ Business Requirement ที่ผูกอยู่ ถ้าไม่มีใช้ Medium</li>
+        <li>งานใหญ่ (Story Point ≥ 13 หรือ Original Estimate ≥ 5 วัน) ปรับขึ้น 1 ระดับ</li>
+        <li>งานเล็ก (Story Point ≤ 2 หรือ Estimate ≤ 1 วัน) ปรับลง 1 ระดับ เฉพาะกรณีไม่มี Priority จาก Business Requirement</li>
+      </ul>
+      <div class="note">เป็นเพียงคำแนะนำเพื่อช่วยตัดสินใจ ควรให้ทีมยืนยันก่อนแก้ใน Jira</div>
+      <figure><img src="images/17-story-quality.png" alt="ตารางข้อมูลไม่ครบของ User Story" loading="lazy" /></figure>
+      <h3>สร้าง JQL</h3>
+      <p>กดปุ่ม <b>สร้าง JQL</b> เลือกประเภทข้อมูลที่ขาด แล้วกด <b>คัดลอก</b> หรือ <b>เปิดใน Jira</b> ได้เลย ถ้ารายการเยอะ ระบบจะแบ่ง JQL เป็นชุดละ 200 Key</p>
+      <figure><img src="images/18-jql-dialog.png" alt="สร้าง JQL" loading="lazy" /></figure>
+    </section>
+
+    <!-- 8 -->
+    <section id="list">
+      <h2><span class="no">8</span>แท็บย่อย List</h2>
+      <p class="lead">ตารางรายการทั้งหมด อยู่ในแท็บ User Story และ Business Requirement (กดแท็บย่อย <b>List</b> ด้านบน)</p>
+      <table>
+        <tr><th style="width:180px">ตาราง</th><th>คอลัมน์</th></tr>
+        <tr><td>User Story</td><td>Key · Summary · Sprint ล่าสุด · Fix Version · Epic Link · Business Requirement · Status · Resolution · Assignee</td></tr>
+        <tr><td>Business Requirement</td><td>Key · Summary · Epic Link · Status · Resolution · Assignee</td></tr>
+      </table>
+      <figure><img src="images/19-story-list-filter.png" alt="List พร้อม filter" loading="lazy" /><figcaption>เลือก filter จาก dropdown ตัวเลขในวงเล็บคือจำนวนรายการ</figcaption></figure>
+      <ul>
+        <li><b>ค้นหา:</b> พิมพ์ Key, Summary, Sprint, Epic, Assignee ฯลฯ ได้ในช่องเดียว</li>
+        <li><b>Filter:</b> เลือกได้หลายตัวพร้อมกัน (เช่น Sprint ล่าสุด + Status) ตัวที่เลือกอยู่จะเป็นสีฟ้า กด <b>ล้างตัวกรอง</b> เพื่อเริ่มใหม่ ค่าว่างจะรวมเป็น "ไม่ระบุ"</li>
+        <li><b>เรียงลำดับ:</b> คลิกหัวคอลัมน์ 1 ครั้ง = น้อยไปมาก, 2 ครั้ง = มากไปน้อย, 3 ครั้ง = กลับลำดับเดิม</li>
+        <li><b>กดลิงก์:</b> Key, Epic Link และ Business Requirement เปิดใน Jira ได้ทันที</li>
+        <li><b>ดาวน์โหลดรายการ:</b> ได้ไฟล์ CSV ตามผลค้นหาและ filter ที่เห็นอยู่</li>
+        <li>มุมขวาบนบอกจำนวน เช่น <span class="tag">31 จาก 105 รายการ</span></li>
+      </ul>
+      <div class="note"><b>Sprint ล่าสุด</b> คือ Sprint ตัวสุดท้ายที่ Story อยู่ (Jira เรียง Sprint จากเก่าไปใหม่) ถ้าชื่อ Sprint มี prefix เช่น <code>[SIN26003] Sprint#4</code> ในตารางจะแสดงแค่ <code>Sprint#4</code> ชี้เพื่อดูชื่อเต็ม</div>
+      <figure><img src="images/20-story-list-search.png" alt="ค้นหาใน List" loading="lazy" /><figcaption>ตัวอย่างค้นหาคำว่า "Target" และเรียงตาม Status</figcaption></figure>
+    </section>
+
+    <!-- 9 -->
+    <section id="sprint">
+      <h2><span class="no">9</span>แท็บ Sprint Spillover</h2>
+      <p class="lead">ดูว่า Story ถูกยกข้าม Sprint มากแค่ไหน มี 3 แท็บย่อย ถ้ามี Sprint หลายชุด เลือกชุดได้ที่ dropdown มุมขวา</p>
+      <h3>การยก Sprint</h3>
+      <p>กราฟการไหลของ Story ระหว่าง Sprint และตาราง <b>ประวัติ Sprint ของ Story</b> ว่าแต่ละ Story ผ่าน Sprint ไหนมาบ้าง คลิกที่กราฟเพื่อกรองตารางได้</p>
+      <figure><img src="images/21-sprint-moves.png" alt="การยก Sprint" loading="lazy" /></figure>
+      <figure><img src="images/22-sprint-journey.png" alt="ประวัติ Sprint" loading="lazy" /><figcaption>ตารางประวัติ Sprint ของ Story</figcaption></figure>
+      <h3>Velocity</h3>
+      <p>Story Point ของ Story ที่ปิด Done ได้ในแต่ละ Sprint เทียบกับ Story Point ทั้งหมดที่อยู่ใน Sprint นั้น (รวมงานที่ยกมา) ใช้ดูความสามารถในการส่งงานของทีม Story ที่ไม่มี Story Point จะนับเป็น 0</p>
+      <figure><img src="images/23-velocity.png" alt="Velocity" loading="lazy" /></figure>
+      <h3>เกินกำหนด</h3>
+      <p>ดู Story ที่เสร็จช้ากว่าวัน End ของ Sprint หรือยังไม่เสร็จแม้เลยกำหนดแล้ว</p>
+      <ol class="steps">
+        <li>ครั้งแรกให้กด <b>ใส่วันที่ Sprint</b> แล้วกรอกวัน Start / End ของแต่ละ Sprint (ไฟล์ CSV จาก Jira ไม่มีข้อมูลนี้) ระบบจะจำไว้ในเครื่อง</li>
+        <li>เลือกเทียบกับ <b>Sprint แรก</b> (ที่วางแผนไว้ตอนแรก) หรือ <b>Sprint สุดท้าย</b></li>
+      </ol>
+      <figure><img src="images/24-overdue.png" alt="เกินกำหนด" loading="lazy" /></figure>
+    </section>
+
+    <!-- 10 -->
+    <section id="trace">
+      <h2><span class="no">10</span>แท็บ Traceability</h2>
+      <p class="lead">แผนผังความเชื่อมโยง <b>Epic → Business Requirement → User Story → Change Request</b> ใช้ตรวจ RTM (Requirement Traceability Matrix)</p>
+      <figure><img src="images/25-trace.png" alt="Traceability" loading="lazy" /></figure>
+      <ul>
+        <li><b>ค้นหา</b> Key, Summary, Assignee หรือสถานะ ระบบจะแสดงเฉพาะสายความเชื่อมโยงที่เกี่ยวข้อง และกรองตาม Epic ได้</li>
+        <li><b>ซ่อน/แสดงเลน</b> Epic, Business Requirement, Change Request ได้ตามต้องการ</li>
+        <li>กดปุ่ม <b>ย่อทั้งหมด / ขยายทั้งหมด</b> เพื่อดูภาพรวมหรือรายละเอียด</li>
+        <li>คลิก Key บนการ์ดเพื่อเปิดใน Jira</li>
+      </ul>
+      <figure><img src="images/26-trace-search.png" alt="ค้นหาใน Traceability" loading="lazy" /><figcaption>ค้นหา "739" แล้วเห็นสายที่เกี่ยวข้องทั้งหมด</figcaption></figure>
+    </section>
+
+    <!-- 11 -->
+    <section id="export">
+      <h2><span class="no">11</span>Export รายงาน</h2>
+      <p class="lead">กดไอคอน <b>Export รายงาน</b> ที่ Header แล้วเลือกรูปแบบ</p>
+      <figure><img src="images/27-export-menu.png" alt="เมนู Export" loading="lazy" /></figure>
+      <table>
+        <tr><th style="width:170px">รูปแบบ</th><th>เหมาะกับ</th></tr>
+        <tr><td>รูปภาพ (PNG)</td><td>แปะลง Confluence, Slide หรือแชตได้เลย ได้ภาพของแท็บที่เปิดอยู่</td></tr>
+        <tr><td>PDF</td><td>เปิดหน้าพิมพ์ของ Browser แล้วเลือก <b>Save as PDF</b> (Sidebar จะไม่ติดไปในไฟล์)</td></tr>
+        <tr><td>สรุปข้อมูล (CSV)</td><td>ตัวเลขสรุปทุกหัวข้อ เปิดใน Excel ทำรายงานต่อได้</td></tr>
+      </table>
+      <p>นอกจากนี้ ตารางต่าง ๆ (List, ข้อมูลไม่ครบถ้วน) มีปุ่ม <b>ดาวน์โหลดรายการ</b> ของตัวเองด้วย</p>
+    </section>
+
+    <!-- 12 -->
+    <section id="tips">
+      <h2><span class="no">12</span>เคล็ดลับการใช้งาน</h2>
+      <ul>
+        <li><b>ข้อความยาวที่ถูกตัด (…)</b> ชี้เมาส์ค้างไว้ จะมีกล่องแสดงข้อความเต็ม</li>
+        <li><b>Key ทุกตัวกดได้</b> ทั้ง User Story, Business Requirement, Epic และ Change Request จะเปิดหน้า Jira ในแท็บใหม่</li>
+        <li><b>หัวคอลัมน์ทุกตารางกดเรียงได้</b> ค่าว่างจะอยู่ท้ายเสมอ</li>
+        <li><b>ชี้ที่กราฟ</b> เพื่อดูตัวเลขจริง ชี้ที่ legend เพื่อไฮไลต์ชิ้นในโดนัท</li>
+        <li><b>ย่อ Sidebar</b> เมื่อต้องการพื้นที่ดูตารางกว้างขึ้น</li>
+      </ul>
+      <figure><img src="images/29-hover.png" alt="Hover ดูข้อความเต็ม" loading="lazy" /><figcaption>ชี้ที่ข้อความที่ถูกตัด จะเห็นข้อความเต็ม</figcaption></figure>
+    </section>
+
+    <!-- 13 -->
+    <section id="faq">
+      <h2><span class="no">13</span>คำถามที่พบบ่อย (FAQ)</h2>
+      <details><summary>กราฟขึ้นว่า "ไม่พบคอลัมน์ ..." ต้องทำอย่างไร</summary>
+        <p>มักเกิดจาก Export เป็น Current fields ให้ Export ใหม่เป็น <b>CSV (All fields)</b> ถ้ายังไม่หาย ให้ไปที่ <b>ตั้งค่าคอลัมน์</b> แล้วเลือกคอลัมน์ที่ถูกต้องเอง</p></details>
+      <details><summary>แท็บ Business Requirement / User Story ขึ้นให้เลือกโปรเจค</summary>
+        <p>ไฟล์มีหลายโปรเจค และตอนนี้เลือก "ทุกโปรเจค" อยู่ ให้เลือกโปรเจคจาก dropdown ที่ Header ก่อน (ยกเว้นแท็บภาพรวมที่ดูรวมได้)</p></details>
+      <details><summary>User Story ผูก Business Requirement แล้ว แต่ระบบบอกว่าไม่ผูก</summary>
+        <p>ตรวจว่า Business Requirement ตัวนั้นอยู่ในไฟล์เดียวกันด้วย (JQL ต้องดึง Issue Type Business Requirement มาด้วย) และ Key ที่อ้างอิงพิมพ์ถูกต้อง</p></details>
+      <details><summary>แท็บเกินกำหนดว่างเปล่า</summary>
+        <p>ยังไม่ได้ใส่วันที่ Sprint กดปุ่ม <b>ใส่วันที่ Sprint</b> แล้วกรอกวัน Start / End ของแต่ละ Sprint</p></details>
+      <details><summary>ปิดแท็บแล้วข้อมูลหาย</summary>
+        <p>เป็นไปตามการออกแบบ เพื่อไม่เก็บข้อมูลโปรเจคไว้ในเครื่องนาน ๆ กด Refresh ข้อมูลยังอยู่ แต่ถ้าปิดแท็บต้องอัปโหลดไฟล์ใหม่ (ธีม, วันที่ Sprint และสถานะ Sidebar ยังจำไว้ให้)</p></details>
+      <details><summary>ข้อมูลไม่ตรงกับ Jira</summary>
+        <p>รายงานใช้ข้อมูล ณ เวลาที่ Export ไฟล์ ถ้ามีการแก้ใน Jira หลังจากนั้น ให้ Export ไฟล์ใหม่แล้วกด <b>เริ่มใหม่</b> เพื่ออัปโหลดอีกครั้ง</p></details>
+      <details><summary>กดลิงก์ Key แล้วเข้า Jira ไม่ได้</summary>
+        <p>ต้องอยู่ในเครือข่ายที่เข้า Jira ของบริษัทได้ (เช่นต่อ VPN) และล็อกอิน Jira ไว้</p></details>
+    </section>
+
+    <footer>Requirement Report · คู่มือการใช้งาน</footer>
+  </main>
+</div>
+</body>
+</html>

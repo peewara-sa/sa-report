@@ -164,3 +164,10 @@ html[data-exporting] .report-meta { display: flex; }
   article, section { break-inside: avoid; }
   .overflow-auto, .overflow-y-auto { max-height: none !important; overflow: visible !important; }
 }
+
+/* โหมดเลือกการ์ดเพื่อบันทึกเป็นรูป */
+html[data-picking] main article { cursor: crosshair; transition: outline-color .1s; outline: 2px dashed transparent; outline-offset: 3px; }
+html[data-picking] main article[data-pick-hover] { outline-color: var(--accent); }
+html[data-picking] main article * { pointer-events: none; }
+html[data-capturing] main * { scrollbar-width: none; }
+html[data-capturing] main *::-webkit-scrollbar { display: none; }
