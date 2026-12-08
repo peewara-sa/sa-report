@@ -21,25 +21,28 @@
   </head>
   <body>
     <div id="root">
-      <!-- React จะเขียนทับส่วนนี้ ถ้ายังเห็นข้อความนี้แปลว่า JavaScript ไม่ทำงาน -->
-      <div id="boot-fallback" style="max-width:560px;margin:15vh auto;padding:24px;font:15px/1.6 system-ui,sans-serif;color:#26313b;border:1px solid #dce0dd;border-radius:10px;background:#fff">
-        <b>กำลังโหลด Requirement Report...</b>
-        <p style="margin:8px 0 0;color:#5a6670">ถ้าค้างอยู่หน้านี้: ไฟล์ <code>app/index.html</code> เป็นไฟล์ต้นฉบับ (source) เปิดตรง ๆ ไม่ได้ ให้ดับเบิลคลิก <code>app/dist/index.html</code> แทน หรือรัน <code>npm run dev</code></p>
+      <!-- React จะเขียนทับส่วนนี้ · กล่องด้านล่างซ่อนไว้ จะโผล่เฉพาะตอนโหลดไม่ขึ้นจริง ๆ (เกิน 5 วินาที หรือมี error) -->
+      <div id="boot-fallback" style="display:none;max-width:560px;margin:15vh auto;padding:24px;font:15px/1.6 system-ui,sans-serif;color:#26313b;border:1px solid #dce0dd;border-radius:10px;background:#fff">
+        <b>เปิด Requirement Report ไม่สำเร็จ</b>
+        <p id="boot-hint" style="margin:8px 0 0;color:#5a6670"></p>
         <pre id="boot-error" style="display:none;margin:12px 0 0;white-space:pre-wrap;color:#a3322c;font-size:12px"></pre>
       </div>
     </div>
     <script>
-      window.addEventListener("error", function (e) {
-        var el = document.getElementById("boot-error");
-        if (el) { el.style.display = "block"; el.textContent += (e.message || e) + "\n"; }
-      });
-      // เปิดผ่านเว็บ (เช่น Vercel) แล้วยังค้าง = server ส่งไฟล์ต้นฉบับมาแทนไฟล์ที่ build แล้ว
-      setTimeout(function () {
-        var el = document.getElementById("boot-error");
-        if (!el || !/^https?:/.test(location.protocol)) return;
-        el.style.display = "block";
-        el.textContent += "เปิดผ่านเว็บแล้วยังค้าง: server ส่งไฟล์ต้นฉบับมา ไม่ใช่ไฟล์ที่ build แล้ว\nVercel: Root Directory = app · Build Command = npm run build · Output Directory = dist แล้ว Redeploy\n";
-      }, 4000);
+      (function () {
+        function show(msg) {
+          var box = document.getElementById("boot-fallback");
+          if (!box) return; // React mount แล้ว
+          box.style.display = "block";
+          var web = /^https?:/.test(location.protocol);
+          document.getElementById("boot-hint").textContent = web
+            ? "ลองกด refresh อีกครั้ง ถ้ายังไม่ขึ้นให้แจ้งผู้ดูแลระบบ"
+            : "ให้ดับเบิลคลิกไฟล์ app/dist/index.html (ไฟล์ app/index.html เป็นไฟล์ต้นฉบับ เปิดตรง ๆ ไม่ได้)";
+          if (msg) { var el = document.getElementById("boot-error"); el.style.display = "block"; el.textContent += msg + "\n"; }
+        }
+        window.addEventListener("error", function (e) { show(e.message || String(e)); });
+        setTimeout(function () { show(""); }, 5000);
+      })();
     </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
