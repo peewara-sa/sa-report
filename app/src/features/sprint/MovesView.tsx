@@ -1,6 +1,6 @@
 import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MultiFilter } from "@/components/ui/multi-filter";
 import { formatNumber, formatPercent, formatPoints, percent } from "@/lib/format";
 import { statusColor } from "@/lib/status";
 import type { Journey, SprintSeries } from "@/lib/sprint";
@@ -15,12 +15,12 @@ import { JiraKey } from "@/components/report/JiraKey";
 
 export interface RefCols { index: IssueIndex; showEpic: boolean; showCr: boolean }
 
-export type JourneyFilter = "moved" | "multi" | "open" | "all";
+export type JourneyFilter = "moved" | "multi" | "open";
 
 interface Props {
   series: SprintSeries;
   query: string; setQuery: (v: string) => void;
-  filter: JourneyFilter; setFilter: (v: JourneyFilter) => void;
+  filter: JourneyFilter[]; setFilter: (v: JourneyFilter[]) => void;
   focus: number | null; setFocus: (v: number | null) => void;
   refs: RefCols;
 }
@@ -44,9 +44,13 @@ export function MovesView({ series, query, setQuery, filter, setFilter, focus, s
 
   const allNums = series.sprints.map((s) => s.num);
   let rows = series.journeys.slice();
-  if (filter === "moved") rows = rows.filter((j) => j.nums.length > 1);
-  if (filter === "multi") rows = rows.filter((j) => j.nums.length >= 3);
-  if (filter === "open") rows = rows.filter((j) => j.nums.length > 1 && !j.done);
+  // เลือกได้หลายเงื่อนไข: แสดง Story ที่ตรงอย่างน้อย 1 เงื่อนไข · ไม่เลือก = ทุก Story ที่มี Sprint
+  const test: Record<JourneyFilter, (j: (typeof rows)[number]) => boolean> = {
+    moved: (j) => j.nums.length > 1,
+    multi: (j) => j.nums.length >= 3,
+    open: (j) => j.nums.length > 1 && !j.done,
+  };
+  if (filter.length) rows = rows.filter((j) => filter.some((f) => test[f](j)));
   if (focus !== null) rows = rows.filter((j) => j.nums.includes(focus));
   const q = query.trim().toLowerCase();
   if (q) rows = rows.filter((j) => [j.story.displayId, j.story.summary, j.story.assignee, j.story.status,
@@ -95,15 +99,12 @@ export function MovesView({ series, query, setQuery, filter, setFilter, focus, s
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle" />
               <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={refs.showEpic || refs.showCr ? "ค้นหา Key, Summary, Assignee, Epic หรือ Change Request" : "ค้นหา Key, Summary หรือ Assignee"} aria-label="ค้นหาในเส้นทาง Sprint" className="pl-9" />
             </div>
-            <Select value={filter} onValueChange={(v) => setFilter(v as JourneyFilter)}>
-              <SelectTrigger className="w-60" aria-label="กรองเส้นทาง Sprint"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="moved">เฉพาะที่ถูกยกข้าม Sprint</SelectItem>
-                <SelectItem value="multi">ข้าม 3 Sprint ขึ้นไป</SelectItem>
-                <SelectItem value="open">ถูกยกแล้วยังไม่ Done</SelectItem>
-                <SelectItem value="all">ทุก Story ที่มี Sprint</SelectItem>
-              </SelectContent>
-            </Select>
+            <MultiFilter label="เส้นทาง" allLabel="ทุก Story ที่มี Sprint" selected={filter} onChange={(v) => setFilter(v as JourneyFilter[])}
+              options={[
+                { value: "moved", label: "ถูกยกข้าม Sprint", count: moved.length },
+                { value: "multi", label: "ข้าม 3 Sprint ขึ้นไป", count: multi.length },
+                { value: "open", label: "ถูกยกแล้วยังไม่ Done", count: movedOpen.length },
+              ]} />
             {focus !== null && (
               <button type="button" onClick={() => setFocus(null)} aria-label={`ล้างตัวกรอง Sprint ${focus}`}
                 className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-primary bg-brand-soft px-3 text-[12.5px] font-medium text-primary">

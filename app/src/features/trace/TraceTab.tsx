@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MultiFilter } from "@/components/ui/multi-filter";
 import { JiraKey } from "@/components/report/JiraKey";
 import { CrChips, EpicChip, epicName } from "@/components/report/IssueRefs";
 import { Panel, PanelHead } from "@/components/report/Panel";
@@ -17,7 +17,7 @@ import { formatNumber, shortName } from "@/lib/format";
 import { isStrictDoneStatus, statusColor } from "@/lib/status";
 import { cn } from "@/lib/utils";
 
-type Filter = "all" | "br-empty" | "story-orphan";
+type Filter = "br-linked" | "br-empty" | "story-orphan";
 const ORPHAN_KEY = "__orphans__";
 const NO_EPIC = "__none__";
 const byKey = (x: Issue, y: Issue) => x.displayId.localeCompare(y.displayId, "en", { numeric: true });
@@ -30,8 +30,8 @@ interface Group { key: string; epic: string | null; rows: Row[] }
 
 export function TraceTab({ a }: { a: Analysis }) {
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<Filter>("all");
-  const [epic, setEpic] = useState<string>("all");
+  const [filter, setFilter] = useState<Filter[]>([]);
+  const [epic, setEpic] = useState<string[]>([]);
   // บอร์ดใหญ่ (> 300 Story) ย่อทุกแถวไว้ก่อน เหมือนเดิม
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set(a.stories.length > 300 ? a.brs.map((b) => b.id) : []));
   // เลนที่เปิดอยู่ (จำไว้ใน localStorage) · เลน User Story เปิดเสมอ
@@ -68,19 +68,21 @@ export function TraceTab({ a }: { a: Analysis }) {
 
   const q = query.trim().toLowerCase();
   const matches = (item: Issue) => {
-    if (epic !== "all" && (epic === NO_EPIC ? !!item.epicLink : item.epicLink !== epic)) return false;
+    if (epic.length && !epic.includes(item.epicLink || NO_EPIC)) return false;
     if (!q) return true;
     const extra = refs.showEpic && item.epicLink ? [item.epicLink, epicName(refs.index, item.epicLink)] : [];
     return [item.displayId, item.summary, item.assignee, item.status, ...extra, ...item.changeRequests].some((v) => String(v || "").toLowerCase().includes(q));
   };
-  const filtering = !!q || epic !== "all";
+  const filtering = !!q || epic.length > 0;
+  // แสดงอะไรบ้าง (เลือกได้หลายแบบ · ไม่เลือก = ทั้งหมด)
+  const want = (f: Filter) => !filter.length || filter.includes(f);
 
   const rows: Row[] = [];
   const crsOf = (items: Issue[]) => [...new Set(items.flatMap((i) => i.changeRequests))].sort((x, y) => x.localeCompare(y, "en", { numeric: true }));
-  if (filter !== "story-orphan") {
+  if (want("br-linked") || want("br-empty")) {
     [...a.brs].sort(byKey).forEach((br) => {
       const linked = storiesByBr.get(br.id) || [];
-      if (filter === "br-empty" && linked.length) return;
+      if (!want(linked.length ? "br-linked" : "br-empty")) return;
       let visible = linked;
       if (filtering && !matches(br)) {
         visible = linked.filter(matches);
@@ -89,7 +91,7 @@ export function TraceTab({ a }: { a: Analysis }) {
       rows.push({ key: br.id, br, stories: visible, epic: br.epicLink, crs: crsOf([br, ...visible]) });
     });
   }
-  if (filter !== "br-empty") {
+  if (want("story-orphan")) {
     let orphans = a.storyUnlinked.slice().sort(byKey);
     if (filtering) orphans = orphans.filter(matches);
     if (orphans.length) rows.push({ key: ORPHAN_KEY, br: null, stories: orphans, epic: "", crs: crsOf(orphans) });
@@ -149,27 +151,18 @@ export function TraceTab({ a }: { a: Analysis }) {
             aria-label="ค้นหาใน Traceability" className="pl-9" />
         </div>
         {epics.length > 0 && (
-          <Select value={epic} onValueChange={setEpic}>
-            <SelectTrigger className="w-64" aria-label="กรองตาม Epic"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">ทุก Epic</SelectItem>
-              <SelectItem value={NO_EPIC}>ไม่ระบุ Epic</SelectItem>
-              {epics.map((e) => (
-                <SelectItem key={e.key} value={e.key} title={e.name ? `${e.key} ${e.name}` : e.key}>
-                  {e.name ? shortName(e.name) : e.key} ({formatNumber(e.count)})
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <MultiFilter label="Epic" allLabel="ทุก Epic" selected={epic} onChange={setEpic}
+            options={[
+              ...epics.map((e) => ({ value: e.key, label: e.name ? `${e.key} ${shortName(e.name)}` : e.key, count: e.count })),
+              { value: NO_EPIC, label: "ไม่ระบุ Epic", count: [...a.brs, ...a.stories].filter((i) => !i.epicLink).length },
+            ]} />
         )}
-        <Select value={filter} onValueChange={(v) => setFilter(v as Filter)}>
-          <SelectTrigger className="w-60" aria-label="กรอง Traceability"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">แสดงทั้งหมด</SelectItem>
-            <SelectItem value="br-empty">Business Requirement ที่ยังไม่มี User Story</SelectItem>
-            <SelectItem value="story-orphan">User Story ที่ไม่ผูกกับ Business Requirement</SelectItem>
-          </SelectContent>
-        </Select>
+        <MultiFilter label="แสดง" selected={filter} onChange={(v) => setFilter(v as Filter[])}
+          options={[
+            { value: "br-linked", label: "Business Requirement ที่มี User Story แล้ว", count: a.brs.filter((b) => (storiesByBr.get(b.id) || []).length).length },
+            { value: "br-empty", label: "Business Requirement ที่ยังไม่มี User Story", count: a.brs.filter((b) => !(storiesByBr.get(b.id) || []).length).length },
+            { value: "story-orphan", label: "User Story ที่ไม่ผูกกับ Business Requirement", count: a.storyUnlinked.length },
+          ]} />
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-muted-foreground" role="group" aria-label="เลือกเลนที่จะแสดง">

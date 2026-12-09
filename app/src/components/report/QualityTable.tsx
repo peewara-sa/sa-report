@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Braces, Download, Search } from "lucide-react";
+import { Braces, Download, Search, X } from "lucide-react";
+import { MultiFilter, type FilterOption } from "@/components/ui/multi-filter";
 import { JqlDialog } from "./JqlDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { qualityLabel, type IssueIndex, type PrioritySuggestion, type QualityCode, type QualityResult } from "@/lib/analysis";
 import { Lightbulb } from "lucide-react";
 import { priorityRank, statusSortValue, useSort, type SortSpec } from "@/lib/sort";
@@ -30,13 +30,28 @@ export function QualityTable<T extends Issue>({ kind, quality, rules, onToast, i
   onToast: (msg: string) => void;
 }) {
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<"all" | QualityCode>("all");
+  const [missingSel, setMissingSel] = useState<string[]>([]);
   const [jqlOpen, setJqlOpen] = useState(false);
+  const [statusSel, setStatusSel] = useState<string[]>([]);
+  const [resSel, setResSel] = useState<string[]>([]);
+  // ตัวเลือก Status / Resolution มาจากข้อมูลจริงของรายการที่ข้อมูลไม่ครบ · ค่าว่าง = "ไม่ระบุ"
+  const NONE = "__none__";
+  const resOf = (r: Issue) => (r.resolution || "").trim() || NONE;
+  const optionsOf = (get: (r: Issue) => string, withColor: boolean): FilterOption[] => {
+    const m = new Map<string, number>();
+    quality.items.forEach((r) => { const v = get(r); m.set(v, (m.get(v) || 0) + 1); });
+    return [...m.entries()].map(([value, count]) => ({ value, count, label: value === NONE ? "ไม่ระบุ" : value, color: withColor ? statusColor(value) : undefined }))
+      .sort((a, b) => withColor ? (statusSortValue(a.value) ?? "").localeCompare(statusSortValue(b.value) ?? "") || a.label.localeCompare(b.label) : (a.value === NONE ? 1 : b.value === NONE ? -1 : b.count - a.count));
+  };
+  const statusOpts = optionsOf((r) => r.status, true);
+  const resOpts = optionsOf(resOf, false);
   const unit = kind === "story" ? "User Story" : "Business Requirement";
   const showSuggest = kind === "story" && quality.items.some((r) => suggestionOf(r));
   const q = query.trim().toLocaleLowerCase("th");
   const filtered = quality.items
-    .filter((r) => filter === "all" || r.qualityIssues.includes(filter))
+    .filter((r) => !missingSel.length || r.qualityIssues.some((c) => missingSel.includes(c)))
+    .filter((r) => !statusSel.length || statusSel.includes(r.status))
+    .filter((r) => !resSel.length || resSel.includes(resOf(r)))
     .filter((r) => !q || [r.id, r.summary, r.status, ...r.qualityIssues.map(qualityLabel), showEpic ? epicText(index, r.epicLink) : "", showCr ? crText(index, r.changeRequests) : ""].join(" ").toLocaleLowerCase("th").includes(q))
     .sort((a, b) => b.qualityIssues.length - a.qualityIssues.length || a.id.localeCompare(b.id, "en"));
   type Row = (typeof filtered)[number];
@@ -82,20 +97,22 @@ export function QualityTable<T extends Issue>({ kind, quality, rules, onToast, i
           <span className="rounded-md border px-2 py-0.5 text-[12px] text-muted-foreground tabular">{formatNumber(quality.items.length)} รายการ</span>
         </PanelHead>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-56 flex-1">
+          <div className="relative min-w-44 flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle" />
             <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={showEpic || showCr ? "ค้นหารหัส, Summary, สถานะ, Epic หรือ Change Request" : "ค้นหารหัส, Summary หรือสถานะ"} aria-label={`ค้นหา ${unit} ที่ข้อมูลไม่ครบถ้วน`} className="pl-9" />
           </div>
-          <Select value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
-            <SelectTrigger className="w-56" aria-label="กรองข้อมูลที่ขาด"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">ทุกประเภท</SelectItem>
-              {rules.map((r) => <SelectItem key={r.code} value={r.code}>{r.label}</SelectItem>)}
-            </SelectContent>
-          </Select>
+          <MultiFilter label="ข้อมูลที่ขาด" allLabel="ทุกประเภท" selected={missingSel} onChange={setMissingSel}
+            options={rules.map((ru) => ({ value: ru.code, label: ru.label, count: quality.items.filter((it) => it.qualityIssues.includes(ru.code)).length }))} />
+          <MultiFilter label="Status" options={statusOpts} selected={statusSel} onChange={setStatusSel} />
+          <MultiFilter label="Resolution" options={resOpts} selected={resSel} onChange={setResSel} />
+          {(missingSel.length > 0 || statusSel.length > 0 || resSel.length > 0) && (
+            <button type="button" onClick={() => { setMissingSel([]); setStatusSel([]); setResSel([]); }} className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-md px-2 text-[13px] text-muted-foreground hover:bg-hover hover:text-strong">
+              <X className="size-3.5" />ล้างตัวกรอง
+            </button>
+          )}
           <Button variant="outline" onClick={() => setJqlOpen(true)} disabled={!quality.items.length} title="สร้าง JQL สำหรับเปิดรายการใน Jira"><Braces />สร้าง JQL</Button>
           <Button variant="outline" onClick={exportCsv}><Download />ดาวน์โหลดรายการ</Button>
-          <JqlDialog open={jqlOpen} onOpenChange={setJqlOpen} kind={kind} items={quality.items} rules={rules} index={index} hasEpic={hasEpic} initialMissing={filter} />
+          <JqlDialog open={jqlOpen} onOpenChange={setJqlOpen} kind={kind} items={quality.items} rules={rules} index={index} hasEpic={hasEpic} initialMissing={missingSel.length === 1 ? (missingSel[0] as QualityCode) : "all"} />
         </div>
       </div>
       {rows.length ? (

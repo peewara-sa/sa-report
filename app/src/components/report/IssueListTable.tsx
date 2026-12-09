@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Download, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MultiFilter } from "@/components/ui/multi-filter";
 import { SortTh } from "@/components/ui/sort-header";
 import { statusSortValue, useSort, type SortSpec } from "@/lib/sort";
 import { dateStamp, downloadCsv } from "@/lib/csvExport";
@@ -19,7 +19,6 @@ import { Panel, PanelHead } from "./Panel";
 type ColKey = "key" | "summary" | "sprint" | "fixVersion" | "epic" | "br" | "status" | "resolution" | "assignee";
 type FilterKey = "sprint" | "fixVersion" | "epic" | "status" | "resolution" | "assignee";
 const NONE = "__none";
-const ALL = "__all";
 
 interface Row { issue: Issue; sprint: string; fixVersions: string[]; epic: string; epicLabel: string; brs: { id: string; displayId: string }[] }
 
@@ -81,11 +80,12 @@ export function IssueListTable({ kind, a }: { kind: "story" | "br"; a: Analysis 
   }, [rows, kind]);
 
   const [query, setQuery] = useState("");
-  const [filters, setFilters] = useState<Partial<Record<FilterKey, string>>>({});
-  const activeFilters = Object.entries(filters).filter(([, v]) => v && v !== ALL) as [FilterKey, string][];
+  // ตัวกรองแต่ละตัวเลือกได้หลายค่า (OR ภายในตัวกรอง, AND ระหว่างตัวกรอง)
+  const [filters, setFilters] = useState<Partial<Record<FilterKey, string[]>>>({});
+  const activeFilters = Object.entries(filters).filter(([, v]) => v && v.length) as [FilterKey, string[]][];
   const q = query.trim().toLocaleLowerCase("th");
   const filtered = useMemo(() => rows.filter((r) => {
-    if (activeFilters.some(([f, v]) => !valuesOf(r, f).includes(v))) return false;
+    if (activeFilters.some(([f, sel]) => !valuesOf(r, f).some((v) => sel.includes(v)))) return false;
     if (!q) return true;
     const text = [r.issue.displayId, r.issue.summary, r.sprint, ...r.fixVersions, r.epicLabel, ...r.brs.map((b) => b.displayId),
       r.issue.status, r.issue.resolution, r.issue.assignee].join(" ").toLocaleLowerCase("th");
@@ -137,24 +137,11 @@ export function IssueListTable({ kind, a }: { kind: "story" | "br"; a: Analysis 
           <Button variant="outline" onClick={exportCsv} disabled={!shown.length}><Download />ดาวน์โหลดรายการ</Button>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {filterKeys.map((f) => {
-            const value = filters[f] || ALL;
-            const active = value !== ALL;
-            return (
-              <Select key={f} value={value} onValueChange={(v) => setFilters((s) => ({ ...s, [f]: v }))}>
-                <SelectTrigger aria-label={`กรอง ${FILTER_LABEL[f]}`}
-                  className={`h-8 w-auto max-w-60 gap-1.5 text-[12.5px] ${active ? "border-primary/60 bg-brand-soft text-strong" : "text-muted-foreground"}`}>
-                  <span className="shrink-0">{FILTER_LABEL[f]}:</span>
-                  <span className="min-w-0 truncate font-medium text-strong">{active ? options[f]?.find((o) => o.value === value)?.label ?? value : "ทั้งหมด"}</span>
-                  <span className="hidden"><SelectValue /></span>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={ALL}>ทั้งหมด</SelectItem>
-                  {options[f]?.map((o) => <SelectItem key={o.value} value={o.value}>{o.label} ({formatNumber(o.count)})</SelectItem>)}
-                </SelectContent>
-              </Select>
-            );
-          })}
+          {filterKeys.map((f) => (
+            <MultiFilter key={f} size="sm" label={FILTER_LABEL[f]} selected={filters[f] || []}
+              options={(options[f] || []).map((o) => ({ ...o, color: f === "status" && o.value !== NONE ? statusColor(o.value) : undefined }))}
+              onChange={(v) => setFilters((s) => ({ ...s, [f]: v }))} />
+          ))}
           {activeFilters.length > 0 && (
             <button type="button" onClick={() => setFilters({})} className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-md px-2 text-[12.5px] text-muted-foreground hover:bg-hover hover:text-strong">
               <X className="size-3.5" />ล้างตัวกรอง

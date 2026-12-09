@@ -228,7 +228,7 @@
       </table>
 
       <h3>Business Requirement ที่ข้อมูลไม่ครบถ้วน</h3>
-      <p>ตรวจว่ามี <b>Priority</b> และ <b>Assignee</b> ครบหรือไม่ ค้นหา / กรองตามประเภทข้อมูลที่ขาด / ดาวน์โหลดรายการ / <b>สร้าง JQL</b> เพื่อเปิดรายการเหล่านี้ใน Jira แล้วแก้ไขพร้อมกันได้</p>
+      <p>ตรวจว่ามี <b>Priority</b> และ <b>Assignee</b> ครบหรือไม่ ค้นหา / กรองตาม <b>ข้อมูลที่ขาด</b>, <b>Status</b> และ <b>Resolution</b> (ติ๊กเลือกได้หลายค่า) / ดาวน์โหลดรายการ / <b>สร้าง JQL</b> เพื่อเปิดรายการเหล่านี้ใน Jira แล้วแก้ไขพร้อมกันได้</p>
       <figure><img src="images/10-br-quality.png" alt="ตารางข้อมูลไม่ครบ" loading="lazy" /></figure>
     </section>
 
@@ -273,10 +273,10 @@
         <tr><td>User Story</td><td>Key · Summary · Sprint ล่าสุด · Fix Version · Epic Link · Business Requirement · Status · Resolution · Assignee</td></tr>
         <tr><td>Business Requirement</td><td>Key · Summary · Epic Link · Status · Resolution · Assignee</td></tr>
       </table>
-      <figure><img src="images/19-story-list-filter.png" alt="List พร้อม filter" loading="lazy" /><figcaption>เลือก filter จาก dropdown ตัวเลขในวงเล็บคือจำนวนรายการ</figcaption></figure>
+      <figure><img src="images/19-story-list-filter.png" alt="List พร้อม filter" loading="lazy" /><figcaption>ติ๊กเลือกได้หลายค่าในตัวกรองเดียว ตัวเลขด้านขวาคือจำนวนรายการ</figcaption></figure>
       <ul>
         <li><b>ค้นหา:</b> พิมพ์ Key, Summary, Sprint, Epic, Assignee ฯลฯ ได้ในช่องเดียว</li>
-        <li><b>Filter:</b> เลือกได้หลายตัวพร้อมกัน (เช่น Sprint ล่าสุด + Status) ตัวที่เลือกอยู่จะเป็นสีฟ้า กด <b>ล้างตัวกรอง</b> เพื่อเริ่มใหม่ ค่าว่างจะรวมเป็น "ไม่ระบุ"</li>
+        <li><b>Filter:</b> ในตัวกรองเดียวติ๊กได้หลายค่า (เช่น Status = Open หรือ Reopen) และใช้หลายตัวกรองพร้อมกันได้ (เช่น Sprint ล่าสุด + Status) ตัวที่เลือกอยู่จะเป็นสีฟ้า ในกล่องตัวเลือกมีปุ่ม <b>เลือกทั้งหมด</b> / <b>ล้าง</b> กด <b>ล้างตัวกรอง</b> เพื่อเริ่มใหม่ ค่าว่างจะรวมเป็น "ไม่ระบุ"</li>
         <li><b>เรียงลำดับ:</b> คลิกหัวคอลัมน์ 1 ครั้ง = น้อยไปมาก, 2 ครั้ง = มากไปน้อย, 3 ครั้ง = กลับลำดับเดิม</li>
         <li><b>กดลิงก์:</b> Key, Epic Link และ Business Requirement เปิดใน Jira ได้ทันที</li>
         <li><b>ดาวน์โหลดรายการ:</b> ได้ไฟล์ CSV ตามผลค้นหาและ filter ที่เห็นอยู่</li>
@@ -291,7 +291,7 @@
       <h2><span class="no">9</span>แท็บ Sprint Spillover</h2>
       <p class="lead">ดูว่า Story ถูกยกข้าม Sprint มากแค่ไหน มี 3 แท็บย่อย ถ้ามี Sprint หลายชุด เลือกชุดได้ที่ dropdown มุมขวา</p>
       <h3>การยก Sprint</h3>
-      <p>กราฟการไหลของ Story ระหว่าง Sprint และตาราง <b>ประวัติ Sprint ของ Story</b> ว่าแต่ละ Story ผ่าน Sprint ไหนมาบ้าง คลิกที่กราฟเพื่อกรองตารางได้</p>
+      <p>กราฟการไหลของ Story ระหว่าง Sprint และตาราง <b>ประวัติ Sprint ของ Story</b> ว่าแต่ละ Story ผ่าน Sprint ไหนมาบ้าง คลิกที่กราฟเพื่อกรองตารางได้ และติ๊กตัวกรอง <b>เส้นทาง</b> ได้หลายเงื่อนไข (ถูกยกข้าม Sprint / ข้าม 3 Sprint ขึ้นไป / ถูกยกแล้วยังไม่ Done) ถ้าไม่ติ๊กเลยจะแสดงทุก Story ที่มี Sprint</p>
       <figure><img src="images/21-sprint-moves.png" alt="การยก Sprint" loading="lazy" /></figure>
       <figure><img src="images/22-sprint-journey.png" alt="ประวัติ Sprint" loading="lazy" /><figcaption>ตารางประวัติ Sprint ของ Story</figcaption></figure>
       <h3>Velocity</h3>
@@ -312,7 +312,7 @@
       <p class="lead">แผนผังความเชื่อมโยง <b>Epic → Business Requirement → User Story → Change Request</b> ใช้ตรวจ RTM (Requirement Traceability Matrix)</p>
       <figure><img src="images/25-trace.png" alt="Traceability" loading="lazy" /></figure>
       <ul>
-        <li><b>ค้นหา</b> Key, Summary, Assignee หรือสถานะ ระบบจะแสดงเฉพาะสายความเชื่อมโยงที่เกี่ยวข้อง และกรองตาม Epic ได้</li>
+        <li><b>ค้นหา</b> Key, Summary, Assignee หรือสถานะ ระบบจะแสดงเฉพาะสายความเชื่อมโยงที่เกี่ยวข้อง กรองตาม <b>Epic</b> ได้หลาย Epic พร้อมกัน และเลือก <b>แสดง</b> ได้หลายแบบ (BR ที่มี Story แล้ว / BR ที่ยังไม่มี Story / Story ที่ไม่ผูก BR)</li>
         <li><b>ซ่อน/แสดงเลน</b> Epic, Business Requirement, Change Request ได้ตามต้องการ</li>
         <li>กดปุ่ม <b>ย่อทั้งหมด / ขยายทั้งหมด</b> เพื่อดูภาพรวมหรือรายละเอียด</li>
         <li>คลิก Key บนการ์ดเพื่อเปิดใน Jira</li>

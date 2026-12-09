@@ -27,7 +27,7 @@ export function SprintTab({ store }: { store: ReportStore }) {
 
   // ตัวกรองตาราง "ประวัติ Sprint ของ Story" (ใช้ร่วมกับการคลิกจากแท็บเกินกำหนด)
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<JourneyFilter>("moved");
+  const [filter, setFilter] = useState<JourneyFilter[]>(["moved"]);
   const [focus, setFocus] = useState<number | null>(null);
 
   const [allDates, setAllDates] = useState<AllSprintDates>(loadSprintDates);
@@ -103,7 +103,7 @@ export function SprintTab({ store }: { store: ReportStore }) {
             onSaveDates={saveDates}
             onPickStory={(key) => {
               setQuery(key);
-              setFilter("all");
+              setFilter([]);
               setFocus(null);
               setView("moves");
               requestAnimationFrame(() => document.getElementById("sprint-journey")?.scrollIntoView({ behavior: "smooth", block: "start" }));
