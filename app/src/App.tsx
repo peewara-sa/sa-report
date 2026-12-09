@@ -14,6 +14,7 @@ import { StoryTab } from "@/features/report/StoryTab";
 import { TraceTab } from "@/features/trace/TraceTab";
 import { OverflowTooltip } from "@/components/ui/overflow-tooltip";
 import { BackToTop } from "@/components/ui/back-to-top";
+import { UpdateNotice } from "@/components/ui/update-notice";
 
 const TAB_KEY = "saReport.react.tab";
 
@@ -78,6 +79,7 @@ export default function App() {
       </div>
       <OverflowTooltip />
       <BackToTop />
+      <UpdateNotice />
       {toast && (
         <div role="status" className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-strong px-4 py-2.5 text-[13px] text-[var(--bg-card)] shadow-lg">{toast}</div>
       )}

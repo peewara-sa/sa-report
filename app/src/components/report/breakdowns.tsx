@@ -2,7 +2,7 @@
 import type { Analysis, DimensionSummary, StatusCount } from "@/lib/analysis";
 import { isMissingValue } from "@/lib/dataset";
 import { formatNumber, formatPercent, percent } from "@/lib/format";
-import { isDoneStatus, statusGroupKey, STATUS_GROUPS } from "@/lib/status";
+import { isStrictDoneStatus, statusGroupKey, STATUS_GROUPS } from "@/lib/status";
 import { Donut, type Slice } from "./Donut";
 import { HBarChart } from "./HBarChart";
 
@@ -13,16 +13,19 @@ function Empty({ children }: { children: React.ReactNode }) {
   return <p className="grid min-h-32 place-items-center text-[13px] text-muted-foreground">{children}</p>;
 }
 
-// สถานะ: donut ตามกลุ่มสถานะ (สี Okabe-Ito) · ตรงกลาง = % Done · legend บอกสถานะจริงในแต่ละกลุ่ม
+// สถานะ: 1 ชิ้นต่อ 1 สถานะจริงใน Jira (ไม่รวมกลุ่ม) · เรียงตาม workflow · สีตามกลุ่มสถานะ สถานะที่อยู่กลุ่มเดียวกันใช้เฉดอ่อนลง
+// ตรงกลาง = % ของสถานะ Done
+const SHADES = [0, 38, 60, 75];
 export function StatusDonut({ summaries, total, unitLabel }: { summaries: StatusCount[]; total: number; unitLabel: string }) {
   if (!summaries.length) return <Empty>ไม่พบข้อมูลสถานะ</Empty>;
-  const slices: Slice[] = STATUS_GROUPS.map((g) => {
-    const members = summaries.filter((s) => statusGroupKey(s.status) === g.key);
-    const value = members.reduce((t, s) => t + s.count, 0);
-    const onlySelf = members.length === 1 && members[0].status === g.label;
-    return { label: g.label, value, color: g.color, sub: onlySelf ? "" : members.map((m) => `${m.status} ${formatNumber(m.count)}`).join(" · ") };
-  }).filter((s) => s.value);
-  const done = summaries.filter((s) => isDoneStatus(s.status)).reduce((t, s) => t + s.count, 0);
+  const slices: Slice[] = STATUS_GROUPS.flatMap((g) =>
+    summaries.filter((st) => statusGroupKey(st.status) === g.key && st.count)
+      .sort((x, y) => y.count - x.count || x.status.localeCompare(y.status, "en"))
+      .map((st, i) => ({
+        label: st.status || "ไม่ระบุสถานะ", value: st.count,
+        color: i === 0 ? g.color : `color-mix(in srgb, ${g.color} ${100 - SHADES[Math.min(i, SHADES.length - 1)]}%, var(--bg-card))`,
+      })));
+  const done = summaries.filter((st) => isStrictDoneStatus(st.status)).reduce((t, st) => t + st.count, 0);
   return <Donut slices={slices} total={total} unitLabel={unitLabel} centerValue={formatPercent(percent(done, total))} centerLabel="Done" ariaLabel={`${unitLabel} แยกตามสถานะ`} />;
 }
 
@@ -31,9 +34,11 @@ export function ResolutionDonut({ summary, total, unitLabel }: { summary: Dimens
   if (!summary.available) return <Empty>ไม่พบคอลัมน์ Resolution</Empty>;
   if (!summary.items.length) return <Empty>ไม่มีรายการสถานะ Done</Empty>;
   const named = summary.items.filter((i) => !isNoneLabel(i.label));
-  const slices: Slice[] = named.slice(0, DONUT_TOP).map((i, idx) => ({ label: i.label, value: i.count, color: `var(--c-cat-${named.length === 7 && idx === 6 ? 15 : idx + 1})` }));
-  const rest = named.slice(DONUT_TOP);
-  if (rest.length) slices.push({ label: `อื่น ๆ (${formatNumber(rest.length)})`, value: rest.reduce((t, i) => t + i.count, 0), color: "var(--c-primary)", detail: rest.map((i) => `${i.label} ${formatNumber(i.count)}`).join(", ") });
+  // แสดงทุกค่า Resolution จริง ไม่รวมเป็น "อื่น ๆ" · เกิน 16 ค่าวนสีซ้ำแบบเฉดอ่อน
+  const slices: Slice[] = named.map((i, idx) => {
+    const base = `var(--c-cat-${named.length === 7 && idx === 6 ? 15 : (idx % DONUT_TOP) + 1})`;
+    return { label: i.label, value: i.count, color: idx < DONUT_TOP ? base : `color-mix(in srgb, ${base} 55%, var(--bg-card))` };
+  });
   summary.items.filter((i) => isNoneLabel(i.label)).forEach((i) => slices.push({ label: i.label, value: i.count, color: "var(--c-unassigned)" }));
   return <Donut slices={slices} total={total} unitLabel={unitLabel} centerValue={formatNumber(total)} centerLabel="Done" ariaLabel={`${unitLabel} สถานะ Done แยกตาม Resolution`} />;
 }
