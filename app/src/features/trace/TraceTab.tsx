@@ -1,7 +1,7 @@
 // Traceability Board — ยกมาจาก renderTraceability() เวอร์ชันเดิม + เพิ่ม Epic / Change Request บนการ์ด และตัวกรอง Epic
 import { useMemo, useState } from "react";
 import {
-  AlertTriangle, BookOpen, ChevronDown, ChevronUp, ChevronsDown, ChevronsUp, ChevronsDownUp, ChevronsUpDown,
+  BookOpen, ChevronDown, ChevronUp, ChevronsDown, ChevronsUp, ChevronsDownUp, ChevronsUpDown,
   ClipboardList, Equal, Eye, EyeOff, FileDiff, Layers, Link2Off, Minus, Search,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -269,7 +269,7 @@ function TraceRow({ row, collapsed, onToggle, refs }: { row: Row; collapsed: boo
               </div>
             ) : (
               <div className="flex items-center gap-2 rounded-md border border-dashed border-[color-mix(in_srgb,var(--amber)_45%,var(--line))] px-3 py-2.5 text-[13px] text-strong">
-                <AlertTriangle className="size-4 text-[var(--amber)]" />ยังไม่มี User Story ผูกกับ Business Requirement นี้
+                ยังไม่มี User Story ผูกกับ Business Requirement นี้
               </div>
             )}
           </div>

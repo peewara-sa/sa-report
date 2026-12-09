@@ -16,9 +16,9 @@ export function OverviewTab({ a, store }: { a: Analysis; store: ReportStore }) {
       <div className="flex flex-col gap-3">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Kpi label="โปรเจค" value={formatNumber(stats.length)} note="ในไฟล์นี้" />
-          <Kpi label="Business Requirement" value={formatNumber(sum("brs"))} note={`Done ${formatPercent(percent(sum("brDone"), sum("brs")))}`} tone="var(--c-cat-7)" />
-          <Kpi label="User Story" value={formatNumber(sum("stories"))} note={`Done ${formatPercent(percent(sum("storyDone"), sum("stories")))}`} tone="var(--c-sprint-current)" />
-          <Kpi label="ต้องตามต่อ" value={formatNumber(sum("brUnlinked") + sum("storyUnlinked"))} note={`Business Requirement ไม่ผูก Story ${formatNumber(sum("brUnlinked"))} · Story ไม่ผูก Business Requirement ${formatNumber(sum("storyUnlinked"))}`} tone="var(--red)" />
+          <Kpi label="Business Requirement" value={formatNumber(sum("brs"))} note={`Done ${formatPercent(percent(sum("brDone"), sum("brs")))}`} />
+          <Kpi label="User Story" value={formatNumber(sum("stories"))} note={`Done ${formatPercent(percent(sum("storyDone"), sum("stories")))}`} />
+          <Kpi label="ต้องตามต่อ" value={formatNumber(sum("brUnlinked") + sum("storyUnlinked"))} note={`Business Requirement ไม่ผูก Story ${formatNumber(sum("brUnlinked"))} · Story ไม่ผูก Business Requirement ${formatNumber(sum("storyUnlinked"))}`} warn={sum("brUnlinked") + sum("storyUnlinked") > 0} />
         </div>
         <ProjectBreakdown stats={stats} onSelect={store.setProjectFilter} />
       </div>
@@ -27,14 +27,14 @@ export function OverviewTab({ a, store }: { a: Analysis; store: ReportStore }) {
   return (
     <div className="flex flex-col gap-3">
       <Row
-        kpi={<Kpi icon={<ClipboardList className="size-4" />} label="Business Requirement ทั้งหมด" value={formatNumber(a.brs.length)} note="Issue Type: Business Requirement" tone="var(--c-cat-7)" />}
+        kpi={<Kpi icon={<ClipboardList className="size-4" />} label="Business Requirement ทั้งหมด" value={formatNumber(a.brs.length)} note="Issue Type: Business Requirement" />}
         title="Business Requirement แยกตามสถานะ"
         sub={`จำนวนและเปอร์เซ็นต์จาก Business Requirement ${formatNumber(a.brs.length)} รายการ`}
       >
         <StatusDonut summaries={a.brStatuses} total={a.brs.length} unitLabel="Business Requirement" />
       </Row>
       <Row
-        kpi={<Kpi icon={<BookOpen className="size-4" />} label="User Story ทั้งหมด" value={formatNumber(a.stories.length)} note="Issue Type: Story" tone="var(--c-sprint-current)" />}
+        kpi={<Kpi icon={<BookOpen className="size-4" />} label="User Story ทั้งหมด" value={formatNumber(a.stories.length)} note="Issue Type: Story" />}
         title="User Story แยกตามสถานะ"
         sub={`จำนวนและเปอร์เซ็นต์จาก User Story ${formatNumber(a.stories.length)} รายการ`}
       >

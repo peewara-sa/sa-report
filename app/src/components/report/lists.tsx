@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { CountUp } from "@/components/ui/count-up";
 import type { BrWithStories } from "@/lib/analysis";
 import { statusSummary } from "@/lib/analysis";
@@ -13,10 +13,10 @@ export function UnlinkedKpi({ title, items, total, totalLabel, emptyText }: { ti
   const sorted = [...items].sort((x, y) => x.displayId.localeCompare(y.displayId, "en", { numeric: true }));
   return (
     <article className={cn("flex min-w-0 flex-col gap-1 rounded-xl border p-5 md:p-6", clear ? "border-[color-mix(in_srgb,var(--green)_32%,var(--line))] bg-[color-mix(in_srgb,var(--green)_7%,var(--bg-card))]"
-        // มีรายการค้าง → ไฮไลต์แดง: พื้นแดงอ่อน + ขอบแดง + แถบแดงด้านซ้าย
-        : "border-[color-mix(in_srgb,var(--red)_45%,var(--line))] border-l-4 border-l-[var(--red)] bg-[color-mix(in_srgb,var(--red)_7%,var(--bg-card))]")}>
+        // มีรายการค้าง → กรอบแดงบาง ๆ + พื้นแดงจาง
+        : "warn-card")}>
       <span className={cn("flex items-center gap-2 text-[13.5px] font-semibold", clear ? "text-muted-foreground" : "text-[var(--red-text)]")}>
-        {clear ? <i className="size-2 rounded-full bg-[var(--green)]" /> : <AlertTriangle className="size-4 shrink-0 text-[var(--red)]" aria-hidden />}{title}
+        {clear && <i className="size-2 rounded-full bg-[var(--green)]" />}{title}
       </span>
       <div className="flex items-baseline gap-2">
         <strong className={cn("font-num text-[52px] leading-none font-semibold tabular", clear ? "text-[var(--green)]" : "text-[var(--red-text)]")}><CountUp text={formatNumber(items.length)} /></strong>
