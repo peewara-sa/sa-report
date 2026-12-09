@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Braces, Download, Search, X } from "lucide-react";
 import { MultiFilter, type FilterOption } from "@/components/ui/multi-filter";
+import { completeOptions, useFilterUniverse } from "@/lib/filterUniverse";
 import { JqlDialog } from "./JqlDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,6 +33,7 @@ export function QualityTable<T extends Issue>({ kind, quality, rules, onToast, i
   const [query, setQuery] = useState("");
   const [missingSel, setMissingSel] = useState<string[]>([]);
   const [jqlOpen, setJqlOpen] = useState(false);
+  const universe = useFilterUniverse();
   const [statusSel, setStatusSel] = useState<string[]>([]);
   const [resSel, setResSel] = useState<string[]>([]);
   // ตัวเลือก Status / Resolution มาจากข้อมูลจริงของรายการที่ข้อมูลไม่ครบ · ค่าว่าง = "ไม่ระบุ"
@@ -43,8 +45,15 @@ export function QualityTable<T extends Issue>({ kind, quality, rules, onToast, i
     return [...m.entries()].map(([value, count]) => ({ value, count, label: value === NONE ? "ไม่ระบุ" : value, color: withColor ? statusColor(value) : undefined }))
       .sort((a, b) => withColor ? (statusSortValue(a.value) ?? "").localeCompare(statusSortValue(b.value) ?? "") || a.label.localeCompare(b.label) : (a.value === NONE ? 1 : b.value === NONE ? -1 : b.count - a.count));
   };
-  const statusOpts = optionsOf((r) => r.status, true);
-  const resOpts = optionsOf(resOf, false);
+  // แสดงตัวเลือกครบทุกค่า (จากทั้งไฟล์ + ค่ามาตรฐาน) แม้ในรายการนี้จะมี 0 เรื่อง
+  const statusOpts = completeOptions(optionsOf((r) => r.status, true), universe.statuses, (v) => ({ value: v, label: v, count: 0, color: statusColor(v) }))
+    .sort((a, b) => (statusSortValue(a.value) ?? "").localeCompare(statusSortValue(b.value) ?? "") || a.label.localeCompare(b.label));
+  const resOpts = (() => {
+    const base = optionsOf(resOf, false);
+    const none = base.filter((o) => o.value === NONE);
+    const done = completeOptions(base.filter((o) => o.value !== NONE), universe.resolutions, (v) => ({ value: v, label: v, count: 0 }));
+    return [...done, ...(none.length ? none : [{ value: NONE, label: "ไม่ระบุ", count: 0 }])];
+  })();
   const unit = kind === "story" ? "User Story" : "Business Requirement";
   const showSuggest = kind === "story" && quality.items.some((r) => suggestionOf(r));
   const q = query.trim().toLocaleLowerCase("th");

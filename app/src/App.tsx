@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { FilterUniverseContext, buildUniverse } from "@/lib/filterUniverse";
 import { useReportStore } from "@/lib/store";
 import { useTheme } from "@/lib/theme";
 import { readStorage } from "@/lib/safeStorage";
@@ -54,7 +55,10 @@ export default function App() {
   else if (tab === "trace") content = <TraceTab key={viewKey} a={a} />;
   else content = <SprintTab key={viewKey} store={store} />;
 
+  const universe = useMemo(() => buildUniverse(store.dataset), [store.dataset]);
+
   return (
+    <FilterUniverseContext.Provider value={universe}>
     <div className="flex min-h-dvh">
       <Sidebar active={tab} onSelect={setTab} theme={pref} onTheme={setPref} />
       <div className="flex min-w-0 flex-1 flex-col">
@@ -84,6 +88,7 @@ export default function App() {
         <div role="status" className="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-strong px-4 py-2.5 text-[13px] text-[var(--bg-card)] shadow-lg">{toast}</div>
       )}
     </div>
+    </FilterUniverseContext.Provider>
   );
 }
 

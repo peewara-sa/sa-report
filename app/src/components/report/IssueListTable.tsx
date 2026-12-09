@@ -3,6 +3,7 @@ import { Download, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MultiFilter } from "@/components/ui/multi-filter";
+import { useFilterUniverse } from "@/lib/filterUniverse";
 import { SortTh } from "@/components/ui/sort-header";
 import { statusSortValue, useSort, type SortSpec } from "@/lib/sort";
 import { dateStamp, downloadCsv } from "@/lib/csvExport";
@@ -61,23 +62,32 @@ export function IssueListTable({ kind, a }: { kind: "story" | "br"; a: Analysis 
     const c = v.map(clean).filter(Boolean);
     return c.length ? c : [NONE];
   };
+  const universe = useFilterUniverse();
   const options = useMemo(() => {
     const out = {} as Record<FilterKey, { value: string; label: string; count: number }[]>;
     filterKeys.forEach((f) => {
       const counts = new Map<string, number>();
       rows.forEach((r) => valuesOf(r, f).forEach((v) => counts.set(v, (counts.get(v) || 0) + 1)));
+      // ตัวเลือกให้ครบ แม้ไม่มีรายการตรงค่านั้น (จำนวน 0):
+      // Status / Resolution = ค่าจากทั้งไฟล์ + ค่ามาตรฐาน · ตัวอื่น = ค่าจากทั้งโปรเจค (Story + Business Requirement)
+      const projectIssues: Issue[] = [...a.stories, ...a.brs];
+      const extra = f === "status" ? universe.statuses : f === "resolution" ? universe.resolutions
+        : projectIssues.flatMap((i) => (f === "sprint" ? [i.sprints[i.sprints.length - 1] || ""] : f === "fixVersion" ? i.fixVersions : f === "epic" ? [i.epicLink] : [i.assignee]).map(clean).filter(Boolean));
+      const seen = new Set([...counts.keys()].map((v) => v.toLowerCase()));
+      extra.forEach((v) => { if (!seen.has(v.toLowerCase())) { seen.add(v.toLowerCase()); counts.set(v, 0); } });
+      if (f !== "status" && !counts.has(NONE)) counts.set(NONE, 0);
       const list = [...counts.entries()].map(([value, count]) => ({
         value, count,
         label: value === NONE ? "ไม่ระบุ" : f === "epic" ? epicText(index, value) : value,
       }));
       list.sort((x, y) => (x.value === NONE ? 1 : y.value === NONE ? -1
-        : f === "status" ? (statusSortValue(x.value) ?? "").localeCompare(statusSortValue(y.value) ?? "", "th")
+        : f === "status" ? (statusSortValue(x.value) ?? "").localeCompare(statusSortValue(y.value) ?? "", "th") || x.label.localeCompare(y.label)
         : x.label.localeCompare(y.label, "th", { numeric: true })));
       out[f] = list;
     });
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, kind]);
+  }, [rows, kind, universe, a]);
 
   const [query, setQuery] = useState("");
   // ตัวกรองแต่ละตัวเลือกได้หลายค่า (OR ภายในตัวกรอง, AND ระหว่างตัวกรอง)

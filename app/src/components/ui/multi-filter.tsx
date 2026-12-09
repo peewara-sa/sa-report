@@ -37,13 +37,13 @@ export function MultiFilter({ label, options, selected, onChange, size = "md", a
             const on = selected.includes(o.value);
             return (
               <button key={o.value} type="button" role="option" aria-selected={on} onClick={() => toggle(o.value)}
-                className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] hover:bg-hover">
+                className={cn("flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] hover:bg-hover", o.count === 0 && !on && "text-subtle")}>
                 <span className={cn("grid size-4 shrink-0 place-items-center rounded-[4px] border", on && "border-primary bg-primary text-primary-foreground")}>
                   {on && <Check className="size-3" />}
                 </span>
-                {o.color && <i className="size-2 shrink-0 rounded-full" style={{ background: o.color }} />}
+                {o.color && <i className={cn("size-2 shrink-0 rounded-full", o.count === 0 && "opacity-50")} style={{ background: o.color }} />}
                 <span className="min-w-0 flex-1 truncate">{o.label}</span>
-                <span className="text-[12px] text-subtle tabular">{formatNumber(o.count)}</span>
+                <span className={cn("text-[12px] text-subtle tabular", o.count === 0 && "opacity-60")}>{formatNumber(o.count)}</span>
               </button>
             );
           })}
