@@ -16,6 +16,7 @@
         try { p = localStorage.getItem("saReport.theme") || "system"; } catch (e) {}
         var dark = p === "dark" || (p === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.dataset.theme = dark ? "dark" : "light";
+        try { if (localStorage.getItem("saReport.glass") === "1") document.documentElement.setAttribute("data-glass", ""); } catch (e) {}
       })();
     </script>
   </head>
