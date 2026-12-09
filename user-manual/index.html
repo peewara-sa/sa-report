@@ -169,8 +169,8 @@
       <ul>
         <li>เลือกแท็บรายงาน: <b>ภาพรวม, Business Requirement, User Story, Sprint Spillover, Traceability</b></li>
         <li>ปุ่ม <b>ย่อ/ขยายแถบเมนู</b> ข้างชื่อ Requirement Report: ย่อแล้วจะเหลือแค่ไอคอน ชี้ที่ไอคอนเพื่อดูชื่อเมนู ระบบจำสถานะไว้ให้ครั้งหน้า</li>
-        <li><b>ธีม</b> ด้านล่าง: สว่าง / มืด / ตามระบบ (System)</li>
-        <li><b>สไตล์กระจก (Glass)</b> ปุ่ม ✨ ข้างปุ่มธีม: เปิด/ปิดลุคกระจกฝ้าให้ Sidebar และการ์ดที่ไม่ใช่ตาราง พื้นหลังโทนพาสเทลไล่สี (ชมพู ฟ้าอมเขียว ฟ้า ม่วง) ที่ลอยขยับช้า ๆ ใช้ได้ทั้งธีมสว่างและมืด ถ้าเครื่องตั้งค่าลดการเคลื่อนไหว (Reduce motion) ไว้ พื้นหลังจะหยุดนิ่งให้อัตโนมัติ ระบบจำค่าไว้ให้ (รูป Export ยังเป็นการ์ดพื้นทึบเหมือนเดิม)</li>
+        <li><b>ธีม</b> ด้านล่าง: สว่าง / มืด (ครั้งแรกจะตั้งตามเครื่อง หลังจากนั้นระบบจำค่าที่เลือกไว้ให้)</li>
+        <li><b>ดีไซน์</b> Sidebar และการ์ดที่ไม่ใช่ตารางเป็นสไตล์กระจกฝ้า (Glass) บนพื้นหลังโทนพาสเทลไล่สี (ชมพู ฟ้าอมเขียว ฟ้า ม่วง) ที่ลอยขยับช้า ๆ ถ้าเครื่องตั้งค่าลดการเคลื่อนไหว (Reduce motion) ไว้ พื้นหลังจะหยุดนิ่งให้อัตโนมัติ (รูป Export เป็นการ์ดพื้นทึบ)</li>
       </ul>
       <figure class="half"><img src="images/30-sidebar-collapsed.png" alt="Sidebar แบบย่อ" loading="lazy" /><figcaption>Sidebar แบบย่อ ชี้ที่ไอคอนจะเห็นชื่อเมนู</figcaption></figure>
 
@@ -186,7 +186,7 @@
       </table>
       <figure><img src="images/28-columns-dialog.png" alt="ตั้งค่าคอลัมน์" loading="lazy" /><figcaption>หน้าต่างตั้งค่าคอลัมน์</figcaption></figure>
       <figure><img src="images/31-dark.png" alt="ธีมมืด" loading="lazy" /><figcaption>ธีมมืด (Dark mode)</figcaption></figure>
-      <figure><img src="images/34-glass.png" alt="สไตล์กระจก" loading="lazy" /><figcaption>สไตล์กระจก (Glass) ธีมสว่าง</figcaption></figure>
+      <figure><img src="images/34-glass.png" alt="สไตล์กระจก" loading="lazy" /><figcaption>ธีมสว่าง</figcaption></figure>
     </section>
 
     <!-- 5 -->
@@ -371,7 +371,7 @@
       <details><summary>แท็บเกินกำหนดว่างเปล่า</summary>
         <p>ยังไม่ได้ใส่วันที่ Sprint กดปุ่ม <b>ใส่วันที่ Sprint</b> แล้วกรอกวัน Start / End ของแต่ละ Sprint</p></details>
       <details><summary>ปิดแท็บแล้วข้อมูลหาย</summary>
-        <p>เป็นไปตามการออกแบบ เพื่อไม่เก็บข้อมูลโปรเจคไว้ในเครื่องนาน ๆ กด Refresh ข้อมูลยังอยู่ แต่ถ้าปิดแท็บต้องอัปโหลดไฟล์ใหม่ (ธีม, สไตล์กระจก, วันที่ Sprint และสถานะ Sidebar ยังจำไว้ให้)</p></details>
+        <p>เป็นไปตามการออกแบบ เพื่อไม่เก็บข้อมูลโปรเจคไว้ในเครื่องนาน ๆ กด Refresh ข้อมูลยังอยู่ แต่ถ้าปิดแท็บต้องอัปโหลดไฟล์ใหม่ (ธีม, วันที่ Sprint และสถานะ Sidebar ยังจำไว้ให้)</p></details>
       <details><summary>ข้อมูลไม่ตรงกับ Jira</summary>
         <p>รายงานใช้ข้อมูล ณ เวลาที่ Export ไฟล์ ถ้ามีการแก้ใน Jira หลังจากนั้น ให้ Export ไฟล์ใหม่แล้วกด <b>เริ่มใหม่</b> เพื่ออัปโหลดอีกครั้ง</p></details>
       <details><summary>กดลิงก์ Key แล้วเข้า Jira ไม่ได้</summary>

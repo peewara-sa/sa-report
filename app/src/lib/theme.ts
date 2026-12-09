@@ -1,26 +1,24 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { readStorage } from "./safeStorage";
 
-export type ThemePref = "system" | "light" | "dark";
+export type ThemePref = "light" | "dark";
 const KEY = "saReport.theme";
 const media = () => window.matchMedia("(prefers-color-scheme: dark)");
 
-function resolve(pref: ThemePref): "light" | "dark" {
-  return pref === "system" ? (media().matches ? "dark" : "light") : pref;
+// มีแค่ สว่าง / มืด · ครั้งแรก (ยังไม่เคยเลือก หรือเคยเลือก "ตามระบบ" ไว้) ใช้ตามเครื่องเป็นค่าเริ่มต้น
+function initial(): ThemePref {
+  const saved = readStorage("local", KEY);
+  if (saved === "light" || saved === "dark") return saved;
+  return media().matches ? "dark" : "light";
 }
 
-// ตั้ง data-theme บน <html> ตามที่เลือก (ค่าเริ่มต้น = ตามระบบ เหมือนเวอร์ชันเดิม)
 export function useTheme() {
-  const [pref, setPref] = useState<ThemePref>(() => (readStorage("local", KEY) as ThemePref) || "system");
+  const [pref, setPref] = useState<ThemePref>(initial);
   useEffect(() => {
-    const apply = () => { document.documentElement.dataset.theme = resolve(pref); };
-    apply();
+    document.documentElement.dataset.theme = pref;
     try { localStorage.setItem(KEY, pref); } catch { /* ignore */ }
-    const m = media();
-    m.addEventListener("change", apply);
-    return () => m.removeEventListener("change", apply);
   }, [pref]);
-  return { pref, setPref, resolved: resolve(pref) };
+  return { pref, setPref, resolved: pref };
 }
 
 // ค่า "light" | "dark" ปัจจุบัน (อ่านจาก data-theme) ให้ chart วาดใหม่เมื่อเปลี่ยนธีม

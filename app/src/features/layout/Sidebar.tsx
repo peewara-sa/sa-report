@@ -1,12 +1,11 @@
-import { useEffect, useState } from "react";
-import { BarChart3, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Sparkles, Sun } from "lucide-react";
+import { useState } from "react";
+import { BarChart3, Moon, PanelLeftClose, PanelLeftOpen, Sun } from "lucide-react";
 import { readStorage } from "@/lib/safeStorage";
 import { cn } from "@/lib/utils";
 import type { ThemePref } from "@/lib/theme";
 import { NAV, type TabKey } from "./nav";
 
 const COLLAPSE_KEY = "saReport.sidebarCollapsed";
-const GLASS_KEY = "saReport.glass";
 
 export function Sidebar({ active, onSelect, theme, onTheme }: {
   active: TabKey;
@@ -17,20 +16,12 @@ export function Sidebar({ active, onSelect, theme, onTheme }: {
   const themes: { value: ThemePref; icon: typeof Sun; label: string }[] = [
     { value: "light", icon: Sun, label: "สว่าง" },
     { value: "dark", icon: Moon, label: "มืด" },
-    { value: "system", icon: Monitor, label: "ตามระบบ" },
   ];
   // พับ sidebar เหลือแค่ไอคอน · จำสถานะไว้ใน localStorage
   const [collapsed, setCollapsedState] = useState(() => readStorage("local", COLLAPSE_KEY) === "1");
   const setCollapsed = (v: boolean) => {
     setCollapsedState(v);
     try { localStorage.setItem(COLLAPSE_KEY, v ? "1" : "0"); } catch { /* ignore */ }
-  };
-  // โหมด Glass: เปิด/ปิดได้ · จำไว้ใน localStorage (index.html ตั้งค่าก่อน render กันจอกระพริบ)
-  const [glass, setGlassState] = useState(() => readStorage("local", GLASS_KEY) === "1");
-  useEffect(() => { document.documentElement.toggleAttribute("data-glass", glass); }, [glass]);
-  const setGlass = (v: boolean) => {
-    setGlassState(v);
-    try { localStorage.setItem(GLASS_KEY, v ? "1" : "0"); } catch { /* ignore */ }
   };
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
   const toggleLabel = collapsed ? "ขยายแถบเมนู" : "ย่อแถบเมนู";
@@ -77,11 +68,6 @@ export function Sidebar({ active, onSelect, theme, onTheme }: {
       </div>
       <div className={cn("flex items-center gap-2 border-t py-3", collapsed ? "flex-col justify-center px-0" : "justify-between px-4")}>
         {!collapsed && <span className="text-[12px] text-subtle">ธีม</span>}
-        <button type="button" onClick={() => setGlass(!glass)} aria-pressed={glass} aria-label="สไตล์กระจก (Glass)"
-          data-tip={glass ? "ปิดสไตล์กระจก (Glass)" : "เปิดสไตล์กระจก (Glass)"} data-tip-side={collapsed ? "right" : undefined}
-          className={cn("grid size-8 cursor-pointer place-items-center rounded-md border text-subtle transition hover:text-strong aria-pressed:border-primary/50 aria-pressed:bg-brand-soft aria-pressed:text-primary", !collapsed && "ml-auto")}>
-          <Sparkles className="size-3.5" />
-        </button>
         <div role="group" aria-label="เลือกธีม" className={cn("inline-flex rounded-md border bg-card p-0.5", collapsed && "flex-col")}>
           {themes.map(({ value, icon: Icon, label }) => (
             <button

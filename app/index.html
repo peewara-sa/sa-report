@@ -12,11 +12,12 @@
     <script>
       // ตั้งธีมก่อน render กันจอกระพริบ
       (function () {
-        var p = "system";
-        try { p = localStorage.getItem("saReport.theme") || "system"; } catch (e) {}
-        var dark = p === "dark" || (p === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        var p = "";
+        try { p = localStorage.getItem("saReport.theme") || ""; } catch (e) {}
+        var dark = p === "dark" || (p !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.dataset.theme = dark ? "dark" : "light";
-        try { if (localStorage.getItem("saReport.glass") === "1") document.documentElement.setAttribute("data-glass", ""); } catch (e) {}
+        // ดีไซน์หลักเป็นสไตล์กระจก (Glass) + พื้นหลังพาสเทลเสมอ
+        document.documentElement.setAttribute("data-glass", "");
       })();
     </script>
   </head>
