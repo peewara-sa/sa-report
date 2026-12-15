@@ -1,4 +1,4 @@
-// สร้าง JQL จากรายการที่ข้อมูลไม่ครบถ้วน เพื่อเอาไปเปิดใน Jira แล้ว Bulk Edit
+// สร้าง JQL จากรายการที่ข้อมูลไม่ครบถ้วน (หรือรายการใน List ตามตัวกรอง) เพื่อเอาไปเปิดใน Jira แล้ว Bulk Edit
 import { useMemo, useState } from "react";
 import { Check, Copy, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,31 +12,33 @@ import { cn } from "@/lib/utils";
 import { epicName } from "./IssueRefs";
 import { JIRA_BROWSE_BASE_URL } from "./JiraKey";
 
-type Item = Issue & { qualityIssues: QualityCode[]; suggestedPriority?: PrioritySuggestion };
+type Item = Issue & { qualityIssues?: QualityCode[]; suggestedPriority?: PrioritySuggestion };
 const CHUNK = 200; // key ต่อ 1 JQL · ยาวเกินนี้ Jira/URL มักตัด จึงแบ่งเป็นชุด
 const ANY = "__any__";
 const NONE = "__none__";
 const jiraBase = JIRA_BROWSE_BASE_URL.replace(/\/browse\/?$/, "");
 const quote = (v: string) => (/^[A-Za-z0-9_]+$/.test(v) ? v : `"${v.replace(/"/g, '\\"')}"`);
 
-export function JqlDialog({ open, onOpenChange, kind, items, rules, index, hasEpic, initialMissing }: {
+// mode "list": ใช้รายการที่ส่งมาตามตัวกรองในหน้า List เลย ไม่ต้องเลือกเงื่อนไขซ้ำ
+export function JqlDialog({ open, onOpenChange, kind, items, rules = [], index, hasEpic, initialMissing = "all", mode = "quality" }: {
   open: boolean; onOpenChange: (o: boolean) => void;
-  kind: "story" | "br"; items: Item[]; rules: readonly { code: QualityCode; label: string }[];
-  index: IssueIndex; hasEpic: boolean; initialMissing: QualityCode | "all";
+  kind: "story" | "br"; items: Item[]; rules?: readonly { code: QualityCode; label: string }[];
+  index: IssueIndex; hasEpic: boolean; initialMissing?: QualityCode | "all"; mode?: "quality" | "list";
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92dvh] grid-rows-[auto_minmax(0,1fr)] sm:max-w-2xl">
-        {open && <Body kind={kind} items={items} rules={rules} index={index} hasEpic={hasEpic} initialMissing={initialMissing} />}
+        {open && <Body kind={kind} items={items} rules={rules} index={index} hasEpic={hasEpic} initialMissing={initialMissing} mode={mode} />}
       </DialogContent>
     </Dialog>
   );
 }
 
-function Body({ kind, items, rules, index, hasEpic, initialMissing }: {
+function Body({ kind, items, rules, index, hasEpic, initialMissing, mode }: {
   kind: "story" | "br"; items: Item[]; rules: readonly { code: QualityCode; label: string }[];
-  index: IssueIndex; hasEpic: boolean; initialMissing: QualityCode | "all";
+  index: IssueIndex; hasEpic: boolean; initialMissing: QualityCode | "all"; mode: "quality" | "list";
 }) {
+  const listMode = mode === "list";
   const unit = kind === "story" ? "User Story" : "Business Requirement";
   const [missing, setMissing] = useState<QualityCode[]>(initialMissing === "all" ? [] : [initialMissing]);
   const [suggest, setSuggest] = useState(ANY);
@@ -53,7 +55,7 @@ function Body({ kind, items, rules, index, hasEpic, initialMissing }: {
     .sort((a, b) => a.localeCompare(b, "en", { numeric: true })), [items]);
 
   const picked = items.filter((i) =>
-    (!missing.length || missing.some((m) => i.qualityIssues.includes(m)))
+    (!missing.length || missing.some((m) => (i.qualityIssues || []).includes(m)))
     && (suggest === ANY || i.suggestedPriority?.level === suggest)
     && (!groups.length || groups.includes(statusGroupKey(i.status)))
     && (epic === ANY || (epic === NONE ? !i.epicLink : i.epicLink === epic))
@@ -86,10 +88,13 @@ function Body({ kind, items, rules, index, hasEpic, initialMissing }: {
     <>
       <DialogHeader>
         <DialogTitle>สร้าง JQL สำหรับ {unit}</DialogTitle>
-        <DialogDescription>เลือกเงื่อนไข แล้วคัดลอก JQL ไปวางในช่อง Advanced search ของ Jira เพื่อเปิดรายการและ Bulk Edit ต่อได้เลย</DialogDescription>
+        <DialogDescription>{listMode
+          ? `สร้างจากรายการที่แสดงใน List ตามคำค้นหาและตัวกรองตอนนี้ (${formatNumber(items.length)} รายการ) คัดลอก JQL ไปวางในช่อง Advanced search ของ Jira เพื่อเปิดรายการและ Bulk Edit ต่อได้เลย`
+          : "เลือกเงื่อนไข แล้วคัดลอก JQL ไปวางในช่อง Advanced search ของ Jira เพื่อเปิดรายการและ Bulk Edit ต่อได้เลย"}</DialogDescription>
       </DialogHeader>
 
       <div className="-mx-5 flex min-h-0 flex-col gap-4 overflow-y-auto border-t px-5 pt-4">
+        {!listMode && <>
         <Field label="ข้อมูลที่ขาด" hint="ไม่เลือก = ทุกประเภท · เลือกหลายอัน = ขาดอย่างใดอย่างหนึ่ง">
           {rules.map((r) => (
             <button key={r.code} type="button" className={chip(missing.includes(r.code))} onClick={() => toggle(missing, r.code, setMissing)} aria-pressed={missing.includes(r.code)}>
@@ -118,6 +123,7 @@ function Body({ kind, items, rules, index, hasEpic, initialMissing }: {
               options={[{ v: ANY, l: "ทุก Sprint" }, { v: NONE, l: "ไม่ระบุ Sprint" }, ...sprints.map((s) => ({ v: s, l: s }))]} />
           )}
         </div>
+        </>}
 
         <section className="flex flex-col gap-2 pb-5">
           <div className="flex items-baseline justify-between gap-2">

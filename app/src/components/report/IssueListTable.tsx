@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { Download, Search, X } from "lucide-react";
+import { Braces, Download, Search, X } from "lucide-react";
+import { JqlDialog } from "./JqlDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MultiFilter } from "@/components/ui/multi-filter";
@@ -90,6 +91,7 @@ export function IssueListTable({ kind, a }: { kind: "story" | "br"; a: Analysis 
   }, [rows, kind, universe, a]);
 
   const [query, setQuery] = useState("");
+  const [jqlOpen, setJqlOpen] = useState(false);
   // ตัวกรองแต่ละตัวเลือกได้หลายค่า (OR ภายในตัวกรอง, AND ระหว่างตัวกรอง)
   const [filters, setFilters] = useState<Partial<Record<FilterKey, string[]>>>({});
   const activeFilters = Object.entries(filters).filter(([, v]) => v && v.length) as [FilterKey, string[]][];
@@ -144,7 +146,9 @@ export function IssueListTable({ kind, a }: { kind: "story" | "br"; a: Analysis 
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle" />
             <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ค้นหา Key, Summary, Sprint, Epic, Assignee..." aria-label={`ค้นหาใน ${unit}`} className="pl-9" />
           </div>
+          <Button variant="outline" onClick={() => setJqlOpen(true)} disabled={!shown.length} title="สร้าง JQL จากรายการที่แสดงตามตัวกรองตอนนี้"><Braces />สร้าง JQL</Button>
           <Button variant="outline" onClick={exportCsv} disabled={!shown.length}><Download />ดาวน์โหลดรายการ</Button>
+          <JqlDialog open={jqlOpen} onOpenChange={setJqlOpen} mode="list" kind={kind} items={shown.map((r) => r.issue)} index={index} hasEpic={a.hasEpic} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {filterKeys.map((f) => (
